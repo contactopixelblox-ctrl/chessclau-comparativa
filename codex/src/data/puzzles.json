@@ -1,0 +1,82 @@
+[
+  {
+    "id":"puzzle-scholars-mate",
+    "title":"La debilidad de f7",
+    "theme":"Mate en una",
+    "difficulty":"Inicial",
+    "fen":"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+    "solution":"h5f7",
+    "explanation":"La dama captura en f7 y da mate: el alfil de c4 protege la dama y el rey negro no tiene una salida legal.",
+    "objective":"Encuentra el mate antes de jugar otra jugada de desarrollo."
+  },
+  {
+    "id":"puzzle-fools-mate",
+    "title":"La diagonal del rey",
+    "theme":"Mate en una",
+    "difficulty":"Inicial",
+    "fen":"rnbqkbnr/pppp1p1p/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2",
+    "solution":"d8h4",
+    "explanation":"La dama llega a h4 con jaque mate. Los avances de peón han abierto una diagonal directa hasta el rey blanco.",
+    "objective":"Busca una diagonal abierta hacia el rey, no una captura de peón."
+  },
+  {
+    "id":"puzzle-knight-fork",
+    "title":"Un jaque con doble objetivo",
+    "theme":"Horquilla",
+    "difficulty":"Intermedio",
+    "fen":"4k3/3q4/8/8/6N1/8/8/4K3 w - - 0 1",
+    "solution":"g4f6",
+    "explanation":"Nf6+ ataca al rey de e8 y a la dama de d7. El jaque obliga a responder mientras la dama queda expuesta.",
+    "objective":"Da jaque y ataca una segunda pieza valiosa al mismo tiempo."
+  },
+  {
+    "id":"puzzle-back-rank",
+    "title":"La torre entra en la octava",
+    "theme":"Mate en una",
+    "difficulty":"Intermedio",
+    "fen":"6k1/4K1pp/8/8/8/8/8/5R2 w - - 0 1",
+    "solution":"f1f8",
+    "explanation":"Rf8 mate. El rey blanco protege la torre, y los peones negros quitan las casillas de escape.",
+    "objective":"Comprueba primero si el rey puede capturar la torre de entrada."
+  },
+  {
+    "id":"puzzle-promotion",
+    "title":"Un paso hasta la coronacion",
+    "theme":"Promocion",
+    "difficulty":"Inicial",
+    "fen":"2k5/P7/1K6/8/8/8/8/8 w - - 0 1",
+    "solution":"a7a8q",
+    "explanation":"a8=D+ convierte el peon en una dama con jaque. La coronacion obliga al rey negro a reaccionar y crea una ventaja decisiva.",
+    "objective":"Elige la pieza que convierta el avance en una amenaza inmediata."
+  },
+  {
+    "id":"puzzle-queen-mate",
+    "title":"La dama protegida",
+    "theme":"Mate en una",
+    "difficulty":"Intermedio",
+    "fen":"7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+    "solution":"f7g7",
+    "explanation":"Qg7 mate: la dama da jaque junto al rey blanco, que protege g7 y controla las casillas de escape.",
+    "objective":"Coordina la dama con el rey para cerrar todas las salidas."
+  },
+  {
+    "id":"puzzle-queen-fork",
+    "title":"Una pieza no puede estar en dos sitios",
+    "theme":"Ataque doble",
+    "difficulty":"Intermedio",
+    "fen":"4k3/3q4/8/8/6N1/8/8/4K3 w - - 0 1",
+    "solution":"g4f6",
+    "explanation":"El salto a f6 es un jaque y una amenaza doble. Si el rey se mueve, la dama queda atacada por el caballo.",
+    "objective":"Busca una casilla desde la que una pieza ataque dos objetivos."
+  },
+  {
+    "id":"puzzle-pawn-race",
+    "title":"El peon pasado decide",
+    "theme":"Finales",
+    "difficulty":"Inicial",
+    "fen":"2k5/P7/1K6/8/8/8/8/8 w - - 0 1",
+    "solution":"a7a8r",
+    "explanation":"La promocion a torre tambien gana y muestra que no siempre es obligatorio elegir dama. Escoge una pieza suficiente para resolver la posicion.",
+    "objective":"Compara las promociones posibles antes de coronar."
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "name": "Chess Clau — Academia de ajedrez",
+  "short_name": "Chess Clau",
+  "description": "Academia de ajedrez gratuita: lecciones, puzzles, bots y análisis. Funciona sin conexión.",
+  "lang": "es",
+  "start_url": "./#/learn",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1720",
+  "theme_color": "#17624f",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

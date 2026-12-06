@@ -1,0 +1,41 @@
+{
+  "name": "chess-clau",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run src",
+    "validate:content": "node scripts/validate-content.mjs",
+    "licenses": "node scripts/list-licenses.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "test:e2e": "playwright test",
+    "serve:subdir": "node scripts/serve-subdir.mjs"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "clsx": "2.1.1",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "stockfish": "^19.0.1",
+    "tailwind-merge": "3.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.1.17",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vite-plugin-singlefile": "2.3.0",
+    "vitest": "^4.1.12"
+  },
+  "description": "Academia de ajedrez gratuita, en español, instalable como PWA",
+  "license": "GPL-3.0-or-later"
+}

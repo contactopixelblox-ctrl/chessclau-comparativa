@@ -1,0 +1,51 @@
+name: Test y despliegue en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Pruebas unitarias
+        run: npm test
+      - name: Validar contenido (posiciones y soluciones)
+        run: npm run validate:content -- --engine
+      - name: Build de producción
+        run: npm run build
+      - name: Marcar la versión en el service worker
+        run: sed -i "s/__BUILD_ID__/${GITHUB_SHA::8}/" dist/sw.js
+      - name: Pruebas E2E (móvil emulado, subdirectorio /chess-clau/)
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

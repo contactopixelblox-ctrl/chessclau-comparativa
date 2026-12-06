@@ -1,0 +1,149 @@
+[
+  {
+    "id": "open-game",
+    "name": "Juego abierto",
+    "eco": "A00",
+    "side": "Blancas",
+    "moves": [
+      "1. e4 e5",
+      "2. Nf3 Nc6",
+      "3. Bc4"
+    ],
+    "idea": "Desarrolla con ritmo, presiona f7 y prepara el enroque. Las negras pueden disputar el centro con ...Nf6 o sostener e5 con ...d6.",
+    "commonMistake": "Atacar f7 con la dama sin apoyo y perder tiempos si el rival la persigue.",
+    "practice": "Después de 3.Bc4, pregunta qué cambia si las negras juegan ...Nf6.",
+    "quiz": {
+      "question": "¿Qué explica el desarrollo del alfil a c4?",
+      "options": [
+        "Presiona f7 y facilita el enroque",
+        "Gana la dama de inmediato",
+        "Impide el enroque negro"
+      ],
+      "correctIndex": 0,
+      "explanation": "El alfil apunta a f7 y queda listo para enrocar; no hay mate automático sin cooperación del rival."
+    }
+  },
+  {
+    "id": "queens-gambit",
+    "name": "Gambito de dama",
+    "eco": "D06",
+    "side": "Blancas",
+    "moves": [
+      "1. d4 d5",
+      "2. c4 e6",
+      "3. Nc3 Nf6"
+    ],
+    "idea": "Las blancas ofrecen el peón c para disputar d5 y ganar espacio. No es un gambito de sacrificio forzado: muchas veces el peon se recupera.",
+    "commonMistake": "Intentar conservar c4 a cualquier precio y retrasar el desarrollo.",
+    "practice": "Tras 2...e6, desarrolla el caballo y decide cómo apoyar e4.",
+    "quiz": {
+      "question": "¿Qué busca principalmente 2.c4?",
+      "options": [
+        "Disputar d5 y crear presión central",
+        "Evitar que el caballo se desarrolle",
+        "Forzar un cambio de damas"
+      ],
+      "correctIndex": 0,
+      "explanation": "El peón c4 cuestiona el peón central d5. La oferta no debe convertirse en una defensa pasiva del peón."
+    }
+  },
+  {
+    "id": "caro-kann",
+    "name": "Defensa Caro-Kann",
+    "eco": "B10",
+    "side": "Negras",
+    "moves": [
+      "1. e4 c6",
+      "2. d4 d5",
+      "3. Nc3 dxe4",
+      "4. Nxe4"
+    ],
+    "idea": "Las negras desafían el centro con ...d5, preparando la ruptura antes de mover el peón c. La estructura suele ser sólida, aunque hay que desarrollar el alfil de c8.",
+    "commonMistake": "Dejar el alfil de c8 encerrado detrás de los peones sin plan de salida.",
+    "practice": "Busca una casilla activa para el alfil de c8 y protege el peón e6 si avanzas ...e6.",
+    "quiz": {
+      "question": "¿Qué preparan ...c6 y ...d5?",
+      "options": [
+        "Un desafío directo al centro de e4",
+        "Un ataque inmediato al rey blanco",
+        "Un cambio forzado de alfiles"
+      ],
+      "correctIndex": 0,
+      "explanation": "Las negras preparan ...d5 con apoyo del peón c. Después deben desarrollar el alfil de c8."
+    }
+  },
+  {
+    "id": "sicilian",
+    "name": "Defensa Siciliana",
+    "eco": "B20",
+    "side": "Negras",
+    "moves": [
+      "1. e4 c5",
+      "2. Nf3 d6",
+      "3. d4 cxd4",
+      "4. Nxd4"
+    ],
+    "idea": "Las negras cambian el peón c por el peón d y obtienen una columna c semiabierta. La asimetría crea juego para ambos bandos.",
+    "commonMistake": "Atacar en el flanco de dama sin terminar el desarrollo ni vigilar el centro.",
+    "practice": "Identifica qué columna queda abierta para cada torre después del cambio en d4.",
+    "quiz": {
+      "question": "Tras 1.e4 c5 2.Nf3 d6 3.d4 cxd4, ¿qué estructura aparece?",
+      "options": [
+        "Una columna c semiabierta para las negras",
+        "Un centro cerrado sin rupturas",
+        "Una columna a abierta para las blancas"
+      ],
+      "correctIndex": 0,
+      "explanation": "El peón c negro captura en d4 y desaparece de la columna c, que puede convertirse en una vía de actividad."
+    }
+  },
+  {
+    "id": "london",
+    "name": "Sistema Londres",
+    "eco": "D02",
+    "side": "Blancas",
+    "moves": [
+      "1. d4 d5",
+      "2. Nf3 Nf6",
+      "3. Bf4 e6",
+      "4. e3"
+    ],
+    "idea": "El alfil de c1 sale antes de cerrar la diagonal con e3. El plan es flexible, pero las blancas aún deben responder al centro rival.",
+    "commonMistake": "Jugar el esquema de memoria y permitir ...c5 y ...Qb6 sin atender las amenazas.",
+    "practice": "Después de ...c5, calcula si conviene sostener d4 o cambiar en c5.",
+    "quiz": {
+      "question": "¿Por qué las blancas desarrollan Bf4 antes de e3?",
+      "options": [
+        "Para sacar el alfil fuera de la cadena de peones",
+        "Para impedir el avance del peón d",
+        "Para dar jaque al rey negro"
+      ],
+      "correctIndex": 0,
+      "explanation": "Jugar e3 puede cerrar la diagonal del alfil de c1. Desarrollarlo antes conserva una ruta activa."
+    }
+  },
+  {
+    "id": "french",
+    "name": "Defensa Francesa",
+    "eco": "C00",
+    "side": "Negras",
+    "moves": [
+      "1. e4 e6",
+      "2. d4 d5",
+      "3. Nc3 Nf6"
+    ],
+    "idea": "Las negras desafían e4 con ...d5 y aceptan una estructura cerrada. El peón d puede apoyar ...c5, mientras el alfil de c8 necesita una ruta.",
+    "commonMistake": "Dejar que las blancas consoliden e5 sin preparar ...c5 o ...f6.",
+    "practice": "Encuentra una ruptura de peones que ataque la base de la cadena blanca.",
+    "quiz": {
+      "question": "¿Qué ruptura suele desafiar la cadena central de las blancas?",
+      "options": [
+        "...c5, atacando la base de d4",
+        "...h5, atacando el centro",
+        "...Kh7, disputando e4"
+      ],
+      "correctIndex": 0,
+      "explanation": "La ruptura ...c5 presiona d4, la base de la cadena blanca. El momento depende del desarrollo y de la seguridad del rey."
+    }
+  }
+]

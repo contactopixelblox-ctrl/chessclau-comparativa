@@ -1,0 +1,117 @@
+{
+  "placement": [
+    {"type":"quiz","q":"¿Cuántos puntos vale una torre, aproximadamente?","options":["3","5","9"],"answer":1,"why":"Peón 1, caballo y alfil 3, torre 5, dama 9."},
+    {"type":"move","fen":"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1","goal":"Da jaque mate en una jugada.","solution":["a1a8"],"explain":"Mate del pasillo: el rey está encerrado por sus propios peones."},
+    {"type":"move","fen":"r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1","goal":"Gana material con una horquilla.","solution":["d5c7"],"explain":"Nc7+ ataca al rey y a la torre de a8."},
+    {"type":"quiz","q":"En una posición cerrada, ¿qué suele ser mejor?","options":["Cambiar todas las piezas","Maniobrar con caballos y preparar rupturas de peón","Atacar al rey a toda costa"],"answer":1,"why":"Los caballos brillan en posiciones cerradas y las rupturas de peón abren el juego cuando estás preparado."},
+    {"type":"move","fen":"4q3/8/8/4k3/8/8/8/R5K1 w - - 0 1","goal":"Gana la dama con una ensartada.","solution":["a1e1"],"explain":"Re1+ obliga al rey a salir de la columna y la torre captura la dama."},
+    {"type":"quiz","q":"¿Qué significa «oposición» en un final de peones?","options":["Los reyes quedan frente a frente con una casilla entre ellos y quien debe mover cede terreno","Un rey ataca al otro","Un peón bloquea al otro"],"answer":0,"why":"Quien tiene la oposición obliga al rival a retroceder y abre el camino para su rey o su peón."}
+  ],
+  "courses": [
+    {
+      "id": "c-basico", "level": "principiante", "icon": "♟️",
+      "title": "Primeros pasos",
+      "summary": "Las piezas, el jaque mate, cómo no regalar material, los principios de apertura y tus primeras tácticas.",
+      "lessons": [
+        {"id":"b1","title":"Cómo se mueven las piezas","summary":"Torre, alfil, caballo, dama, rey y peón.","steps":[
+          {"type":"text","title":"Seis piezas, seis formas de moverse","body":"La torre se mueve en línea recta (filas y columnas). El alfil, en diagonales, y siempre se queda en casillas del mismo color. La dama combina torre y alfil. El rey se mueve una casilla en cualquier dirección. El caballo salta en forma de L y es la única pieza que puede saltar sobre otras. El peón avanza una casilla (dos en su primer movimiento) y captura en diagonal.","fen":"4k3/8/8/3N4/8/8/8/4K3 w - - 0 1","arrows":[["d5","c7"],["d5","e7"],["d5","f6"],["d5","f4"],["d5","e3"],["d5","c3"],["d5","b4"],["d5","b6"]]},
+          {"type":"quiz","q":"El alfil blanco empieza en f1, una casilla clara. ¿A qué casillas nunca podrá ir?","options":["A las casillas oscuras","A las casillas claras","A ninguna"],"answer":0,"why":"El alfil se mueve en diagonal y por eso permanece siempre en el mismo color de casilla."},
+          {"type":"move","fen":"4k3/pp6/8/2b5/8/B7/PP6/4K3 w - - 0 1","goal":"Captura la pieza negra con tu alfil.","solution":["a3c5"],"explain":"El alfil se mueve por la diagonal a3–c5 y captura la pieza que no estaba defendida.","mistake":"Moverlo a otra casilla sin capturar dejaría al alfil enemigo libre para atacarte."}
+        ]},
+        {"id":"b2","title":"Jaque y jaque mate","summary":"Cómo se da y cómo se evita el mate.","steps":[
+          {"type":"text","title":"Tres respuestas a un jaque","body":"Cuando tu rey recibe un jaque debes: (1) mover el rey a una casilla no atacada, (2) bloquear el ataque con otra pieza, o (3) capturar la pieza que da jaque. Si no puedes hacer ninguna, es jaque mate y la partida termina. Si no estás en jaque pero no tienes ninguna jugada legal, son tablas por rey ahogado."},
+          {"type":"move","fen":"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1","goal":"Da jaque mate en una jugada.","solution":["a1a8"],"explain":"Es el mate del pasillo: el rey negro está encerrado por sus propios peones y la torre en la octava fila da jaque.","wrong":{"a1a7":"Ra7 no da jaque y el rey negro puede respirar con ...h6. Busca una jugada que dé jaque y quite todas las casillas.","a1a2":"Ra2 no tiene ningún efecto sobre la octava fila."},"mistake":"Dar jaque por darlo: un jaque que el rival puede evitar solo malgasta el ataque.","arrows":[["a1","a8"]]},
+          {"type":"move","fen":"7k/8/5K2/8/8/8/8/6Q1 w - - 0 1","goal":"Da mate con dama y rey.","solution":["g1g7"],"explain":"La dama en g7 está protegida por el rey, así que el rey negro no puede capturarla, y todas las casillas de escape están cubiertas.","mistake":"Qg1-h2+ o Qa7 permiten al rey negro escapar o dan tablas por ahogado si no tienes cuidado."},
+          {"type":"quiz","q":"Tu rey recibe jaque de un caballo. ¿Cuál de estas respuestas NO es posible?","options":["Mover el rey","Capturar el caballo","Bloquear el jaque con una pieza"],"answer":2,"why":"El caballo salta, así que no se puede interponer nada: solo mover el rey o capturar al caballo."}
+        ]},
+        {"id":"b3","title":"No regales piezas","summary":"Antes de mover, mira qué está sin defensa.","steps":[
+          {"type":"text","title":"El hábito de las tres preguntas","body":"Antes de cada jugada hazte tres preguntas: ¿Qué quiere hacer mi rival con su última jugada? ¿Hay alguna pieza mía sin defensa? ¿Hay alguna pieza suya sin defensa? Ganar una pieza gratis o evitar perder una es más valioso que cualquier plan sofisticado."},
+          {"type":"move","fen":"4k3/pp6/8/2b5/8/B7/PP6/4K3 w - - 0 1","goal":"Hay una pieza negra sin defensa: captúrala.","solution":["a3c5"],"explain":"Ningún peón ni pieza negra protege el alfil de c5. Capturarlo no tiene riesgo.","mistake":"Retirar tu propio alfil por miedo: el alfil negro también te atacaba y debías actuar primero."},
+          {"type":"quiz","q":"Una pieza está atacada 2 veces y defendida 1 vez. Si el rival empieza a capturar, ¿qué pasa?","options":["Pierdes la pieza","Ganas material","Nada, es equilibrado"],"answer":0,"why":"Si hay más atacantes que defensores, el rival acaba ganando esa pieza."}
+        ]},
+        {"id":"b4","title":"Principios de apertura","summary":"Centro, desarrollo y enroque.","steps":[
+          {"type":"text","title":"Tres ideas que funcionan casi siempre","body":"1) Controla el centro con peones (e4, d4) y piezas. 2) Desarrolla caballos y alfiles antes que torres y dama. 3) Enroca pronto para poner el rey a salvo y conectar las torres. Evita mover la misma pieza varias veces y no saques la dama demasiado pronto: se convierte en un blanco."},
+          {"type":"move","fen":"r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4","goal":"Pon tu rey a salvo: enroca.","solution":["e1g1"],"explain":"Con el enroque corto el rey sale del centro y la torre de h1 se activa en la columna f.","wrong":{"d2d3":"d3 es una buena jugada, pero hoy buscamos el enroque: el rey sigue en el centro y las negras pueden atacar f2."},"mistake":"Retrasar el enroque y perder un tiempo valioso mientras el rival ataca f2."},
+          {"type":"move","fen":"r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2NP1N2/PPP2PPP/R1BQKB1R w KQkq - 0 5","goal":"Desarrolla tu alfil con una clavada.","solution":["c1g5"],"explain":"Ag5 clava el caballo de f6 contra la dama: si se mueve, el alfil ataca a la dama.","arrows":[["g5","f6"],["f6","d8"]]},
+          {"type":"quiz","q":"¿Cuál de estos movimientos va CONTRA los principios de apertura?","options":["Sacar la dama en la jugada 2 para atacar","Desarrollar un caballo hacia el centro","Enrocar en las primeras jugadas"],"answer":0,"why":"La dama expuesta recibe ataques con tempo. Primero se desarrollan caballos y alfiles."}
+        ]},
+        {"id":"b5","title":"Horquillas y clavadas","summary":"Atacar dos cosas a la vez.","steps":[
+          {"type":"text","title":"La horquilla","body":"Una horquilla es un ataque simultáneo sobre dos o más piezas. El caballo es el gran especialista porque sus ataques son difíciles de ver. Si una de las piezas atacadas es el rey, el rival no tiene opción: debe resolver el jaque y pierde la otra pieza.","fen":"r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1","arrows":[["d5","c7"]]},
+          {"type":"move","fen":"r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1","goal":"Gana la torre con una horquilla.","solution":["d5c7"],"explain":"Nc7+ ataca al rey (e8) y a la torre (a8). El rey se mueve y el caballo captura la torre.","wrong":{"d5b6":"Nb6 amenaza la torre pero no da jaque: la torre simplemente se aparta.","d5e7":"Ne7 no ataca nada importante: a8 queda fuera de su alcance."},"mistake":"Capturar o amenazar una sola pieza cuando podías atacar dos a la vez.","arrows":[["c7","e8"],["c7","a8"]]},
+          {"type":"move","fen":"4k3/8/8/2r1n3/8/3P4/8/4K3 w - - 0 1","goal":"Atacas dos piezas con un peón. ¡Juega la horquilla!","solution":["d3d4"],"explain":"d4 ataca la torre c5 y el caballo e5. Solo puede salvar una de las dos."},
+          {"type":"text","title":"La clavada","body":"Una pieza está clavada cuando no puede moverse sin dejar expuesta otra más valiosa detrás. Si la pieza clavada es la que protege al rey, no puede moverse en absoluto. Atacar piezas clavadas es una de las maneras más seguras de ganar material."}
+        ]},
+        {"id":"b-exam","title":"Evaluación del curso","summary":"Demuestra lo aprendido.","exam":true,"steps":[
+          {"type":"quiz","q":"¿Qué haces cuando recibes un jaque de una torre?","options":["Mover el rey, bloquear o capturar la torre","Solo mover el rey","Ignorarlo si tengo una jugada mejor"],"answer":0,"why":"Un jaque debe resolverse con una de las tres opciones. No se puede ignorar."},
+          {"type":"move","fen":"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1","goal":"Mate en una jugada.","solution":["a1a8"],"explain":"Torre a la octava fila: mate del pasillo."},
+          {"type":"move","fen":"4k3/pp6/8/2b5/8/B7/PP6/4K3 w - - 0 1","goal":"Gana material sin riesgo.","solution":["a3c5"],"explain":"El alfil estaba sin defensa."},
+          {"type":"move","fen":"r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1","goal":"Encuentra la horquilla.","solution":["d5c7"],"explain":"Nc7+ ataca rey y torre."},
+          {"type":"quiz","q":"¿Cuál es un buen principio de apertura?","options":["Mover la dama varias veces","Desarrollar piezas y enrocar","Capturar siempre que puedas"],"answer":1,"why":"Desarrollo y seguridad del rey son la base de una buena apertura."}
+        ]}
+      ]
+    },
+    {
+      "id": "c-tactica", "level": "intermedio", "icon": "⚔️",
+      "title": "Táctica y cálculo",
+      "summary": "Ataque descubierto, ensartada, mate del pasillo y un método para calcular variantes sin perderte.",
+      "lessons": [
+        {"id":"i1","title":"Ataque descubierto","summary":"Mover una pieza para abrir el ataque de otra.","steps":[
+          {"type":"text","title":"Dos amenazas, una jugada","body":"En un ataque descubierto, una pieza se aparta y deja actuar a otra que estaba detrás. Es muy fuerte cuando la pieza que se mueve crea su propia amenaza o captura algo, porque el rival no puede responder a las dos cosas. Si la pieza descubierta da jaque, la fuerza es máxima."},
+          {"type":"move","fen":"4k3/3q4/8/4N3/8/8/8/4R1K1 w - - 0 1","goal":"Gana la dama con un jaque descubierto.","solution":["e5d7"],"explain":"Nxd7+ captura la dama y descubre el jaque de la torre. Las negras solo pueden recapturar y has ganado una dama por un caballo.","wrong":{"e5f7":"Nf7 descubre el jaque pero no captura la dama: el rey se aparta y la dama sigue viva.","e1e2":"Re2 no usa la fuerza del caballo."},"mistake":"Mover el caballo a una casilla sin amenaza: pierdes la oportunidad de ganar la dama.","arrows":[["e5","d7"],["e1","e8"]]},
+          {"type":"quiz","q":"¿Por qué es tan eficaz un jaque descubierto?","options":["Porque el rival debe responder al jaque y no puede salvar la otra pieza atacada","Porque da más puntos","Porque cuenta como una jugada doble"],"answer":0,"why":"El rival debe atender el jaque; mientras tanto, la pieza que se movió ejecuta su propia amenaza."}
+        ]},
+        {"id":"i2","title":"La ensartada","summary":"Atacar una pieza valiosa y capturar la de detrás.","steps":[
+          {"type":"text","title":"El contrario de la clavada","body":"En una ensartada atacas una pieza valiosa que, al apartarse, deja expuesta una menos valiosa detrás. Torres, alfiles y damas son las piezas de largo alcance que la ejecutan. Los jaques son especialmente útiles: el rey no tiene más remedio que moverse."},
+          {"type":"move","fen":"4q3/8/8/4k3/8/8/8/R5K1 w - - 0 1","goal":"Gana la dama negra.","solution":["a1e1"],"explain":"Re1+ ataca al rey y, cuando este salga de la columna, la torre captura la dama que había detrás.","wrong":{"a1a5":"Ra5+ da jaque pero el rey se aparta sin dejar nada expuesto.","a1a8":"Ra8 es capturada de inmediato por la dama."},"mistake":"Dar jaque con la torre en la fila equivocada: el rey se aparta y la dama queda a salvo.","arrows":[["e1","e5"],["e5","e8"]]},
+          {"type":"quiz","q":"En una ensartada, la pieza más valiosa está…","options":["Delante, y la menos valiosa detrás","Detrás, y la menos valiosa delante","Al lado de la otra"],"answer":0,"why":"La pieza delante se ve obligada a moverse y deja expuesta la que está detrás."}
+        ]},
+        {"id":"i3","title":"Mate del pasillo y mate en dos","summary":"Reconoce los motivos de mate y combina piezas.","steps":[
+          {"type":"text","title":"Motivo: el rey encerrado","body":"Si el rey está en su primera fila y los peones de delante no se han movido, un jaque de torre o dama en esa fila puede ser mate. Para evitarlo, haz un «respiradero» (h3, h6) cuando tengas tiempo. Para atacar, busca eliminar o desviar a la pieza que protege la fila."},
+          {"type":"move","fen":"3r2k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1","goal":"Mate en una jugada.","solution":["d1d8"],"explain":"Qxd8+ captura la torre con jaque y el rey no tiene escapatoria.","mistake":"Pensar que la torre defiende: está sola y la dama la captura sin recapturas posibles."},
+          {"type":"move","fen":"7k/8/8/8/8/8/R7/1R4K1 w - - 0 1","goal":"Mate en dos con las torres: empieza cortando la fila 7.","solution":["a2a7","b1b7"],"explain":"Ra7 (o Rb7) corta la séptima fila; el rey solo puede ir a g8, y Rb8 da mate.","wrong":{"b1b8":"Rb8+ da jaque pero el rey escapa a g7 al no estar cortada la fila 7."},"mistake":"Dar jaque demasiado pronto: primero se cortan las escapatorias."}
+        ]},
+        {"id":"i4","title":"Calcular con método","summary":"Candidatas, líneas forzadas y evaluación.","steps":[
+          {"type":"text","title":"El método de las candidatas","body":"1) Lista todas las jugadas candidatas empezando por jaques, capturas y amenazas. 2) Calcula cada línea forzada hasta que la posición esté tranquila. 3) Evalúa el resultado: material, seguridad del rey, piezas activas. 4) Elige la mejor y haz una comprobación final: ¿mi jugada deja alguna pieza colgada?"},
+          {"type":"quiz","q":"¿Qué tipo de jugadas debes calcular primero?","options":["Jaques, capturas y amenazas","Movimientos de peón al azar","Solo las del flanco de rey"],"answer":0,"why":"Las jugadas forzadas limitan las respuestas del rival y son más fáciles de calcular con seguridad."},
+          {"type":"quiz","q":"Terminas de calcular una línea y la última posición sigue con piezas en tensión. ¿Qué haces?","options":["Sigo calculando hasta que esté tranquila","Evalúo igualmente y juego","Elijo otra jugada sin mirar"],"answer":0,"why":"Evaluar una posición con capturas pendientes es el origen de muchos errores de cálculo."}
+        ]},
+        {"id":"i-exam","title":"Evaluación del curso","summary":"Táctica y cálculo.","exam":true,"steps":[
+          {"type":"move","fen":"4k3/3q4/8/4N3/8/8/8/4R1K1 w - - 0 1","goal":"Jaque descubierto ganador.","solution":["e5d7"],"explain":"Nxd7+ gana la dama."},
+          {"type":"move","fen":"4q3/8/8/4k3/8/8/8/R5K1 w - - 0 1","goal":"Ensartada.","solution":["a1e1"],"explain":"Re1+ gana la dama."},
+          {"type":"move","fen":"3r2k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1","goal":"Mate en una.","solution":["d1d8"],"explain":"Mate del pasillo."},
+          {"type":"quiz","q":"¿Qué defiende mejor del mate del pasillo?","options":["Crear un respiradero (h3/h6)","Mover la dama al centro","Ceder la columna a la torre rival"],"answer":0,"why":"Un respiradero da al rey una casilla de escape."}
+        ]}
+      ]
+    },
+    {
+      "id": "c-finales", "level": "avanzado", "icon": "👑",
+      "title": "Finales y estrategia",
+      "summary": "Oposición, Lucena, estructuras de peones y la preparación de un repertorio competitivo.",
+      "lessons": [
+        {"id":"a1","title":"Finales de peones: la oposición","summary":"El rey en cabeza y la regla de la sexta fila.","steps":[
+          {"type":"text","title":"El rey es una pieza fuerte","body":"En los finales el rey se convierte en una pieza de ataque. Con el rey por delante del peón y en la sexta fila (para las blancas), el final está ganado: el rey rival no puede detener la coronación. La oposición ocurre cuando los reyes quedan frente a frente con una casilla de por medio: quien no tiene que mover la tiene."},
+          {"type":"move","fen":"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1","goal":"Avanza el rey para ganar el final.","solution":["e6d6","e6f6"],"explain":"Con Rd6 (o Rf6) el rey rodea al rey rival y el peón avanzará sin obstáculos hasta coronar.","mistake":"Empujar el peón sin ayuda del rey: la posición se bloquea y se llega a tablas."}
+        ]},
+        {"id":"a2","title":"Torre y peón: el puente de Lucena","summary":"El método ganador más famoso.","steps":[
+          {"type":"text","title":"Cómo ganar con peón en séptima","body":"La posición de Lucena aparece con el peón en la séptima fila, el rey delante de su peón pero cortado por el rey rival. El método: 1) Td1+ para alejar al rey rival, 2) Td4 (construir el puente), 3) sacar el rey de la fila de coronación y, cuando lleguen los jaques, bloquearlos con la torre en la cuarta fila. Memorizar el esquema es muchísimo más rápido que calcularlo cada vez."},
+          {"type":"move","fen":"1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1","goal":"Empieza el método de Lucena: da jaque para alejar al rey rival de la columna del peón.","solution":["c1d1"],"explain":"Td1+ obliga al rey a alejarse (a e7 o e8). Después vendrá Td4, el puente: cuando el rey blanco salga, la torre en la cuarta fila bloqueará los jaques.","wrong":{"c1c4":"Tc4 tiene la idea del puente, pero el rey negro sigue pegado a tu peón. Antes debes alejarlo con jaque."},"mistake":"Dar jaques sin plan o no cortar al rey rival: el rey se acerca a tu peón y el final se escapa."},
+          {"type":"quiz","q":"En el método de Lucena, ¿qué hace el puente?","options":["Bloquear los jaques de la torre rival en la cuarta fila","Atacar el rey rival","Defender el peón por detrás"],"answer":0,"why":"Cuando el rey blanco sale de la octava fila, la torre de la cuarta fila se interpone ante los jaques."}
+        ]},
+        {"id":"a3","title":"Estructuras de peones","summary":"Peones aislados, doblados y pasados.","steps":[
+          {"type":"text","title":"La estructura decide el plan","body":"Los peones determinan dónde atacar. Un peón aislado es débil pero da actividad; un peón pasado es una amenaza permanente; los peones doblados suelen ser una debilidad. Una casilla débil es aquella que ya no puede ser defendida por un peón: es el sitio ideal para colocar un caballo."},
+          {"type":"quiz","q":"¿Cuál es el mejor sitio para un caballo?","options":["Una casilla avanzada que no pueden atacar los peones rivales","El borde del tablero","Frente a un peón propio"],"answer":0,"why":"Un caballo así (un «puesto avanzado») no puede ser expulsado por los peones y domina una gran zona."},
+          {"type":"quiz","q":"Un peón pasado es aquel que…","options":["No tiene peones rivales delante en su columna ni en las columnas adyacentes","Ya ha avanzado dos casillas","Está en la séptima fila"],"answer":0,"why":"Nada puede detenerlo salvo las piezas, por eso se le llama pasado."}
+        ]},
+        {"id":"a4","title":"Repertorio y preparación","summary":"Construir un repertorio que puedas mantener.","steps":[
+          {"type":"text","title":"Menos líneas, más comprensión","body":"Un repertorio útil tiene pocas líneas que entiendes de verdad. Elige una respuesta contra 1.e4, otra contra 1.d4, y un sistema con blancas. Estudia cada línea con tres capas: ideas y planes, jugadas concretas y trampas frecuentes. Repásalas con repetición espaciada para recordarlas a largo plazo."},
+          {"type":"quiz","q":"¿Qué conviene memorizar primero?","options":["Los planes típicos de la apertura","Todas las variantes hasta la jugada 20","Solo las trampas"],"answer":0,"why":"Si comprendes los planes, podrás improvisar cuando el rival se salga del repertorio."}
+        ]},
+        {"id":"a-exam","title":"Evaluación del curso","summary":"Finales y estrategia.","exam":true,"steps":[
+          {"type":"move","fen":"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1","goal":"Gana el final de peones.","solution":["e6d6","e6f6"],"explain":"El rey conduce al peón."},
+          {"type":"move","fen":"1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1","goal":"Primer paso de Lucena.","solution":["c1d1"],"explain":"Td1+ aleja al rey; luego Td4 (el puente)."},
+          {"type":"quiz","q":"¿Qué debilita más una estructura de peones?","options":["Un peón aislado en una casilla sin protección","Un peón en el centro","Un peón protegido por otro"],"answer":0,"why":"Un peón aislado no puede ser protegido por otro peón."}
+        ]}
+      ]
+    }
+  ]
+}

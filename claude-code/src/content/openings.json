@@ -1,0 +1,62 @@
+[
+  {
+    "id": "italiana", "name": "Partida Italiana", "side": "w", "eco": "C50",
+    "idea": "Desarrollo rápido, control del centro y presión sobre f7 con el alfil de c4.",
+    "plan": ["Desarrolla caballos y alfiles antes de mover la dama.", "Prepara c3 y d4 para ocupar el centro.", "Enroca pronto: el rey está más seguro."],
+    "mistakes": ["Atacar con la dama demasiado pronto (Qh5) y perder tiempos.", "Capturar peones en e5 sin calcular la clavada del caballo."],
+    "lines": [
+      {"id": "ita-clasica", "name": "Giuoco Piano clásico", "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+", "idea": "Las blancas construyen un gran centro con c3 y d4; tras Bb4+ se juega Nc3 o Bd2 con iniciativa."},
+      {"id": "ita-pianissimo", "name": "Giuoco Pianissimo", "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O d6", "idea": "Plan lento y sólido: se enroca, se prepara c3 y luego d4 con calma."},
+      {"id": "ita-legal", "name": "Trampa de Legal", "moves": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#", "trap": true, "idea": "Se sacrifica la dama: tras Nxe5 el alfil negro captura en d1, pero Bxf7+ y Nd5 dan mate con tres piezas menores."}
+    ]
+  },
+  {
+    "id": "espanola", "name": "Apertura Española (Ruy López)", "side": "w", "eco": "C60",
+    "idea": "Presión indirecta sobre el caballo que defiende e5. Una de las aperturas más ricas y estudiadas.",
+    "plan": ["Enroca y juega Re1 y c3 para preparar d4.", "Mantén la tensión en el centro: no te apresures a cambiar en c6.", "Conserva la pareja de alfiles si es posible."],
+    "mistakes": ["Cambiar Bxc6 sin objetivo concreto.", "Olvidar que e4 puede quedar sin defensa tras el enroque."],
+    "lines": [
+      {"id": "esp-cerrada", "name": "Variante Cerrada", "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O", "idea": "Posición clásica: las blancas preparan d4; las negras cuentan con la contra de ...Na5 y ...c5."},
+      {"id": "esp-berlinesa", "name": "Defensa Berlinesa", "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8", "idea": "Se cambian las damas pronto: final sólido donde las negras tienen una estructura de peones algo peor pero muy resistente."}
+    ]
+  },
+  {
+    "id": "londres", "name": "Sistema Londres", "side": "w", "eco": "D02",
+    "idea": "Un esquema fácil de aprender: alfil a f4 antes de e3, peones c3 y e3, caballos a f3 y d2.",
+    "plan": ["Desarrolla el alfil de casillas negras fuera de la cadena de peones.", "Juega c3, e3, Nf3, Nbd2 y Bd3.", "Busca el empuje e4 en el momento adecuado."],
+    "mistakes": ["Jugar e3 antes de sacar el alfil.", "Ignorar la amenaza ...Qb6 contra b2."],
+    "lines": [
+      {"id": "lon-principal", "name": "Línea principal", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Nbd2 c5 c3 Nc6", "idea": "Las blancas cambian el alfil si hace falta y mantienen la estructura. Las negras atacan con ...c5."}
+    ]
+  },
+  {
+    "id": "siciliana", "name": "Defensa Siciliana", "side": "b", "eco": "B90",
+    "idea": "Desequilibrio desde el primer movimiento: las negras cambian el peón c por el peón d blanco y juegan por la columna c.",
+    "plan": ["Desarrolla el caballo a f6 para presionar e4.", "Prepara ...e5 o ...g6 según la variante.", "Aprovecha la columna c semiabierta con las torres."],
+    "mistakes": ["Mover la dama demasiadas veces en la apertura.", "Retrasar el desarrollo por querer atacar."],
+    "lines": [
+      {"id": "sic-najdorf", "name": "Variante Najdorf", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", "idea": "a6 evita Cb5 o Ab5 y prepara ...b5 y ...e5. Muy ambiciosa."},
+      {"id": "sic-dragon", "name": "Variante del Dragón", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O", "idea": "El alfil en g7 controla la gran diagonal. Las blancas suelen atacar en el flanco de rey."}
+    ]
+  },
+  {
+    "id": "caro-kann", "name": "Defensa Caro-Kann", "side": "b", "eco": "B12",
+    "idea": "Defensa sólida: se prepara ...d5 con el peón c6 y se saca el alfil de c8 antes de cerrar con ...e6.",
+    "plan": ["Contesta e4 con c6 y d5.", "Saca el alfil de casillas blancas antes de jugar ...e6.", "Busca un final cómodo con buena estructura de peones."],
+    "mistakes": ["Encerrar el alfil de c8 con ...e6 demasiado pronto.", "Aceptar posiciones pasivas sin plan de contrajuego."],
+    "lines": [
+      {"id": "caro-clasica", "name": "Variante Clásica", "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7", "idea": "El alfil sale con tempo y se mantiene el peón de más en la estructura sólida."},
+      {"id": "caro-avance", "name": "Variante del Avance", "moves": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5", "idea": "Las negras atacan la base de la cadena de peones con ...c5."}
+    ]
+  },
+  {
+    "id": "gambito-dama", "name": "Gambito de Dama", "side": "w", "eco": "D06",
+    "idea": "Las blancas ofrecen un peón para desviar al peón d negro y dominar el centro.",
+    "plan": ["Desarrolla con Cc3, Cf3 y Ag5.", "Prepara el enroque corto.", "Si aceptan el peón, recupéralo con Axc4 y juega con ventaja de espacio."],
+    "mistakes": ["Intentar recuperar el peón de c4 de forma precipitada.", "Descuidar el desarrollo por querer atacar."],
+    "lines": [
+      {"id": "gd-rechazado", "name": "Gambito rechazado", "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6", "idea": "Estructura clásica: las negras se defienden con solidez y buscan ...Ab7 con ...c5 después."},
+      {"id": "gd-aceptado", "name": "Gambito aceptado", "moves": "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6", "idea": "Las blancas recuperan el peón con desarrollo superior; las negras contraatacan con ...c5."}
+    ]
+  }
+]
