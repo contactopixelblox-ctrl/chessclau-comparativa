@@ -43,17 +43,7 @@ jobs:
           mkdir -p site
           cp -r codex/dist site/codex
           cp -r claude-code/dist site/claude-code
-          cat > site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="es"><head><meta charset="utf-8">
-          <meta name="viewport" content="width=device-width,initial-scale=1">
-          <title>ChessClau - comparativa</title></head>
-          <body style="font-family:sans-serif;max-width:480px;margin:2rem auto;padding:0 1rem">
-          <h1>ChessClau - comparativa</h1>
-          <p><a href="codex/">Version Codex</a></p>
-          <p><a href="claude-code/">Version Claude Code</a></p>
-          </body></html>
-          HTML
+          cp portal/index.html site/index.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
