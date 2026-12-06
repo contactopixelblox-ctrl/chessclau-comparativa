@@ -1,0 +1,71 @@
+name: Publicar ambas versiones en Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Codex - instalar, probar y compilar
+        working-directory: codex
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Claude Code - instalar, probar y compilar
+        working-directory: claude-code
+        run: |
+          npm ci
+          npm test
+          npm run build
+          sed -i "s/__BUILD_ID__/${GITHUB_SHA::8}/" dist/sw.js
+
+      - name: Juntar ambas versiones
+        run: |
+          mkdir -p site
+          cp -r codex/dist site/codex
+          cp -r claude-code/dist site/claude-code
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="es"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>ChessClau - comparativa</title></head>
+          <body style="font-family:sans-serif;max-width:480px;margin:2rem auto;padding:0 1rem">
+          <h1>ChessClau - comparativa</h1>
+          <p><a href="codex/">Version Codex</a></p>
+          <p><a href="claude-code/">Version Claude Code</a></p>
+          </body></html>
+          HTML
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
