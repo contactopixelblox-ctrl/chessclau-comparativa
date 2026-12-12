@@ -14,13 +14,13 @@
 #main :is(article, .card, [class~="rounded-xl"], [class~="rounded-2xl"]) {
   animation: cc-enter 360ms cubic-bezier(.2,.7,.25,1) both;
 }
-#root nav a, #root button, #root [role="button"] {
+#root nav a, #root button:not(.board-square) {
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
-#root nav a:hover, #root button:hover:not(:disabled), #root [role="button"]:hover {
+#root nav a:hover, #root button:not(.board-square):hover:not(:disabled) {
   transform: translateY(-1px);
 }
-#root nav a:active, #root button:active:not(:disabled), #root [role="button"]:active {
+#root nav a:active, #root button:not(.board-square):active:not(:disabled) {
   transform: translateY(0) scale(.985);
 }
 .board-svg .piece, .board-svg .piece-shape, .board-svg g, .board-svg rect, .board-svg circle {
