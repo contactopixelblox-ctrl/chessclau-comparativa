@@ -38,11 +38,12 @@ jobs:
           npm run build
           sed -i "s/__BUILD_ID__/${GITHUB_SHA::8}/" dist/sw.js
 
-      - name: Juntar ambas versiones
+      - name: Juntar las aplicaciones
         run: |
           mkdir -p site
           cp -r codex/dist site/codex
           cp -r claude-code/dist site/claude-code
+          cp -r orbis site/orbis
           cp portal/index.html site/index.html
 
       - uses: actions/configure-pages@v5
