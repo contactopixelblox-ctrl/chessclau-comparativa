@@ -2,12 +2,12 @@
   "id": "./",
   "name": "ORBIS — Personal Operating System",
   "short_name": "ORBIS",
-  "description": "Focus. Plan. Evolve.",
+  "description": "Focus. Plan. Evolve. A flexible workspace for everyone.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b0d12",
-  "theme_color": "#0b0d12",
+  "background_color": "#081326",
+  "theme_color": "#123b8a",
   "icons": []
 }
