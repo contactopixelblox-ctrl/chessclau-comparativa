@@ -1,0 +1,44 @@
+/* ChessClau — animaciones elegantes, ligeras y accesibles */
+@keyframes cc-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes cc-soft-pop {
+  0% { transform: scale(.96); }
+  65% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+.app-main > .topbar,
+.app-main > main,
+.app-main > section,
+.app-main > .view,
+.app-main > .content-view {
+  animation: cc-enter 420ms cubic-bezier(.2,.7,.25,1) both;
+}
+.app-main :is(.card, .panel, .lesson-card, .course-card, .stat-card, .profile-card) {
+  animation: cc-enter 380ms cubic-bezier(.2,.7,.25,1) both;
+}
+.app-main :is(button, a, [role="button"]) {
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.app-main :is(button, a, [role="button"]):hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.app-main :is(button, a, [role="button"]):active:not(:disabled) {
+  transform: translateY(0) scale(.985);
+}
+.board-square { transition: filter 160ms ease, background-color 160ms ease; }
+.board-square:hover:not(:disabled) { filter: brightness(1.045); }
+.piece-holder, .piece-shape { transition: transform 180ms cubic-bezier(.2,.7,.25,1), filter 180ms ease; }
+.board-square.is-selected .piece-shape { transform: translateY(-2px) scale(1.035); }
+.legal-dot { transition: opacity 160ms ease, transform 160ms ease; }
+.promotion-prompt { animation: cc-enter 200ms ease-out both; }
+.toast, [role="status"], [role="alert"] { animation: cc-enter 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
