@@ -432,8 +432,8 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
 })();
 
 const welcome=$('filexWelcome');
-const FILEX_VERSION='1.7';
-const FILEX_VERSION_LABEL='FILEX v1.7 · SMART EDITION';
+const FILEX_VERSION='1.8';
+const FILEX_VERSION_LABEL='FILEX v1.8 · SMART EDITION';
 const updateStatus=$('filexUpdateStatus');
 let latestVersion='';
 function compareVersion(a,b){const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1}return 0}
@@ -480,7 +480,9 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
    const core='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
    ffmpeg=new FFmpeg();
    ffmpeg.on('progress',p=>{if(p&&Number.isFinite(p.progress))say('Preparando audio del vídeo: '+Math.round(p.progress*100)+'%')});
-   await ffmpeg.load({coreURL:await toBlobURL(core+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(core+'/ffmpeg-core.wasm','application/wasm')});
+   const workerURL='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js';
+   const localWorkerURL=await toBlobURL(workerURL,'text/javascript');
+   await ffmpeg.load({workerLoadURL:localWorkerURL,coreURL:await toBlobURL(core+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(core+'/ffmpeg-core.wasm','application/wasm')});
    return ffmpeg;
   })();
   try{return await ffmpegLoading}catch(e){ffmpegLoading=null;ffmpeg=null;throw e}
