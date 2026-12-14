@@ -23,7 +23,7 @@
 .welcome-logo{width:94px;height:94px;margin:0 auto 20px;border-radius:27px;display:grid;place-items:center;font:700 45px 'Space Grotesk',sans-serif;letter-spacing:-5px;color:white;background:linear-gradient(135deg,#62c8ff,#3677ff 58%,#765cff);box-shadow:0 12px 38px #3677ff55;border:1px solid #a6dcff88}
 .welcome-card h1{font:700 clamp(42px,10vw,64px)/1 'Space Grotesk',sans-serif;letter-spacing:-3px;margin:0 0 14px}.welcome-card h1 span{color:#75caff}.welcome-card p{color:#afc3df;line-height:1.7;margin:0 auto 27px;max-width:390px}
 .welcome-start{border:0;border-radius:14px;padding:15px 30px;min-width:190px;color:#071225;background:linear-gradient(100deg,#80d7ff,#7ca4ff);font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 26px #428dff40;transition:transform .2s,filter .2s}.welcome-start:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.welcome-version{display:block;margin-top:18px;color:#829dbd;font-size:12px}
+.welcome-version{display:block;margin-top:18px;color:#829dbd;font-size:12px} .welcome-check-update{margin-top:12px;border:1px solid #42648d;border-radius:12px;padding:10px 14px;background:#102847;color:#d8ecff;font:600 13px inherit;cursor:pointer;transition:transform .2s,border-color .2s}.welcome-check-update:hover{transform:translateY(-1px);border-color:#83caff}.filex-update-status{min-height:18px;margin:8px 0 0;color:#9cb8d9;font-size:12px}.filex-update-status:empty{display:none}.filex-update-status.update-found{color:#9ce8c0}.filex-refresh-button{position:fixed;right:16px;bottom:16px;z-index:9998;border:1px solid #7ecaff;border-radius:14px;padding:13px 17px;background:linear-gradient(110deg,#80d7ff,#7ca4ff);color:#071225;font-weight:800;box-shadow:0 8px 28px #0007;cursor:pointer;display:none}.filex-refresh-button.visible{display:block}
 .updates-panel{margin:24px 0;padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#0d1d34,#0a172a)}.updates-panel h2{margin:0 0 6px}.updates-intro{margin:0 0 16px;color:var(--muted);font-size:13px}.update-entry{display:grid;grid-template-columns:13px 1fr;gap:12px;padding:13px 0;border-top:1px solid #213856}.update-dot{width:10px;height:10px;margin-top:5px;border-radius:50%;background:#68caff;box-shadow:0 0 14px #68caff66}.update-entry strong{display:block;margin-bottom:4px}.update-entry p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.update-date{display:inline-block;color:#7fc8ff;font-size:11px;margin-bottom:5px}
 @keyframes welcomeRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.welcome-card{animation:none}.welcome-screen,.welcome-start{transition:none}}
@@ -40,6 +40,8 @@
   <p>Tu espacio para convertir, comprimir y transformar archivos. Herramientas rápidas, gratis y con un diseño pensado para ti.</p>
   <button class="welcome-start" id="filexStart" type="button">▶ Iniciar</button>
   <small class="welcome-version">FILEX v1.2 · SMART EDITION</small>
+  <button class="welcome-check-update" id="filexCheckUpdate" type="button">🔄 Buscar actualizaciones</button>
+  <p id="filexUpdateStatus" class="filex-update-status" role="status" aria-live="polite"></p>
  </div>
 </section>
 <main class="shell">
@@ -266,6 +268,30 @@ autoDrop.addEventListener('drop',e=>{e.preventDefault();autoDrop.style.borderCol
 updateImageAction();
 
 const welcome=$('filexWelcome');
+const FILEX_VERSION='1.2';
+const FILEX_VERSION_LABEL='FILEX v1.2 · SMART EDITION';
+const updateStatus=$('filexUpdateStatus');
+let latestVersion='';
+function compareVersion(a,b){const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1}return 0}
+function showRefreshButton(){let b=$('filexRefreshButton');if(!b){b=document.createElement('button');b.id='filexRefreshButton';b.className='filex-refresh-button';b.type='button';b.textContent='✨ Nueva versión disponible · Actualizar';b.addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('v',Date.now().toString());location.replace(url.toString())});document.body.appendChild(b)}b.classList.add('visible')}
+async function checkFileXUpdate(manual=false){
+ if(manual){updateStatus.textContent='Comprobando si hay una versión nueva…';updateStatus.classList.remove('update-found')}
+ try{
+  const response=await fetch('https://raw.githubusercontent.com/contactopixelblox-ctrl/chessclau-comparativa/main/filex/index.html?check='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('No se pudo consultar GitHub');
+  const html=await response.text();
+  const match=html.match(/FILEX v([0-9]+(?:\\.[0-9]+)*)\\s*·\\s*SMART EDITION/i);
+  if(!match)throw new Error('No se encontró la versión publicada');
+  latestVersion=match[1];
+  if(compareVersion(latestVersion,FILEX_VERSION)>0){
+   updateStatus.textContent='Nueva versión '+latestVersion+' disponible. Pulsa el botón para actualizar.';
+   updateStatus.classList.add('update-found');showRefreshButton();
+  }else if(manual){updateStatus.textContent='Ya tienes la versión más reciente (v'+FILEX_VERSION+').';}
+ }catch(e){if(manual)updateStatus.textContent='No se pudo comprobar ahora. Revisa tu conexión e inténtalo otra vez.'}
+}
+$('filexCheckUpdate').addEventListener('click',()=>checkFileXUpdate(true));
+checkFileXUpdate(false);
+setInterval(()=>checkFileXUpdate(false),5*60*1000);
 $('filexStart').addEventListener('click',()=>{welcome.classList.add('dismissed');document.body.style.overflow='';});
 document.body.style.overflow='hidden';
 if(window.location.hash){welcome.classList.add('dismissed');document.body.style.overflow='';}
