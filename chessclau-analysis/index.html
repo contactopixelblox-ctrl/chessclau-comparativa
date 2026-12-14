@@ -64,13 +64,15 @@ function current(){const g=new Chess();if(cursor)g.load_pgn(moves.slice(0,cursor
 function sanMoves(pgn){const g=new Chess();if(!g.load_pgn(pgn,{sloppy:true})) throw Error('No pude leer el PGN. Comprueba que tenga cabecera o movimientos SAN válidos.');return g.history();}
 function parsePgnSafe(text){
  const g=new Chess();
- if(g.load_pgn(text,{sloppy:true})) return g;
- let body=String(text||'').replace(/^\\s*\\[[^\\]]*\\]\\s*$/gm,' ').replace(/\\{[\\s\\S]*?\\}/g,' ').replace(/;[^\\n]*/g,' ');
- let depth=0,clean='';for(const ch of body){if(ch==='('){depth++;continue;}if(ch===')'){depth=Math.max(0,depth-1);continue;}if(depth===0)clean+=ch;}
- clean=clean.replace(/\\$\\d+/g,' ').replace(/\\b\\d+\\.(?:\\.\\.)?/g,' ').replace(/\\b(?:1-0|0-1|1\\/2-1\\/2|\\*)\\b?/g,' ').replace(/[!?]+/g,' ').replace(/\\be\\.p\\.\\b/gi,' ');
- const tokens=clean.split(/\\s+/).filter(Boolean);
- for(const token of tokens){if(/^(1-0|0-1|1\\/2-1\\/2|\\*)$/.test(token))continue;let played;try{played=g.move(token,{sloppy:true});}catch(_){played=null;}if(!played)throw Error('No pude interpretar la jugada «'+token+'». Revisa el PGN cerca de ese movimiento.');}
- return g;
+ try{if(g.load_pgn(text,{sloppy:true})&&g.history().length)return g;}catch(_){}
+ let body=String(text||'').replace(/^\s*\[[^\]]*\]\s*$/gm,' ').replace(/\{[\s\S]*?\}/g,' ').replace(/;[^\n]*/g,' ');
+ let depth=0,clean='';
+ for(const ch of body){if(ch==='('){depth++;continue;}if(ch===')'){depth=Math.max(0,depth-1);continue;}if(depth===0)clean+=ch;}
+ clean=clean.replace(/\$\d+/g,' ').replace(/\b\d+\.(?:\.\.)?/g,' ').replace(/(?:1-0|0-1|1\/2-1\/2|\*)/g,' ').replace(/[!?]+/g,' ').replace(/\be\.p\./gi,' ');
+ const tokens=clean.split(/\s+/).filter(Boolean);
+ const replay=new Chess();
+ for(const token of tokens){if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token))continue;let played;try{played=replay.move(token,{sloppy:true});}catch(_){played=null;}if(!played)throw Error('No pude interpretar la jugada «'+token+'». Revisa el PGN cerca de ese movimiento.');}
+ return replay;
 }
 function loadPgn(text){try{if(!String(text||'').trim())throw Error('Pega el PGN en el cuadro o elige un archivo.');const g=parsePgnSafe(text);moves=g.history();if(!moves.length)throw Error('El PGN no contiene jugadas reconocibles.');cursor=0;analysis={};arrows=[];selected=null;render();say('¡Partida cargada! '+Math.ceil(moves.length/2)+' jugadas completas ('+moves.length+' medios movimientos). Ahora pulsa «Analizar partida» o «Revisar ahora».','ok');$('report').textContent='Partida cargada. Pulsa «Revisar ahora» para iniciar el análisis.';$('whiteAcc').textContent='—';$('blackAcc').textContent='—';$('errors').textContent='0';$('pgn').value=text;return true;}catch(e){say(e.message||'Error al cargar PGN.','err');return false;}}
 function position(n){const g=new Chess();for(let i=0;i<n;i++)g.move(moves[i]);return g;}
