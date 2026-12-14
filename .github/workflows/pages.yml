@@ -23,6 +23,52 @@ jobs:
         with:
           node-version: 20
 
+      - name: Validar ChessClau Analysis
+        run: |
+          node --check chessclau-analysis/chess.js
+          node --check chessclau-analysis/engine-worker.js
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.current = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.in_script = True
+                      self.current = []
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.in_script:
+                      self.scripts.append("".join(self.current))
+                      self.in_script = False
+
+          parser = Scripts()
+          parser.feed(Path("chessclau-analysis/index.html").read_text(encoding="utf-8"))
+          app = next((code for code in parser.scripts if "function runAnalysis()" in code), None)
+          if not app:
+              raise SystemExit("No se encontró el script principal de ChessClau.")
+          Path("/tmp/chessclau-inline.js").write_text(app, encoding="utf-8")
+          print("Script principal encontrado.")
+          PY
+          node --check /tmp/chessclau-inline.js
+          node - <<'NODE'
+          const mod = require('./chessclau-analysis/chess.js');
+          const Chess = mod.Chess || mod;
+          const game = new Chess();
+          for (const move of ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']) {
+            if (!game.move(move, { sloppy: true })) throw new Error('Falló jugada de prueba: ' + move);
+          }
+          if (game.history().length !== 5) throw new Error('Historial de prueba incompleto.');
+          console.log('Prueba PGN/SAN básica correcta: 5 medios movimientos.');
+          NODE
+
       - name: Codex - instalar, probar y compilar
         working-directory: codex
         run: |
