@@ -53,7 +53,7 @@
   <h1>FILE <span>X</span></h1>
   <p>Tu espacio para convertir, comprimir y transformar archivos. Herramientas rápidas, gratis y con un diseño pensado para ti.</p>
   <button class="welcome-start" id="filexStart" type="button">▶ Iniciar</button>
-  <small class="welcome-version">FILEX v1.6 · SMART EDITION</small>
+  <small class="welcome-version">FILEX v2.0 · SMART EDITION</small>
   <button class="welcome-check-update" id="filexCheckUpdate" type="button">🔄 Buscar actualizaciones</button>
   <p id="filexUpdateStatus" class="filex-update-status" role="status" aria-live="polite"></p>
  </div>
@@ -406,8 +406,8 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
  function loadVideo(file){if(video){video.pause();URL.revokeObjectURL(video.src)}video=document.createElement('video');video.src=URL.createObjectURL(file);video.muted=false;video.playsInline=true;video.preload='metadata';video.onloadedmetadata=()=>{draw(0);setStatus('Video cargado ('+video.duration.toFixed(1)+' s). Importa un SRT o edita los tiempos y pulsa actualizar.');};video.onerror=()=>setStatus('No se pudo leer el vídeo. Prueba con MP4 H.264 o WebM.');}
  videoInput.addEventListener('change',()=>{if(videoInput.files[0])loadVideo(videoInput.files[0])});
  byId('subtitleLoadSrt').addEventListener('click',()=>{entries=parseSrt(textInput.value);draw(video?video.currentTime:0);setStatus(entries.length+' subtítulos válidos cargados. '+(entries.length?'':'Comprueba que el SRT tenga tiempos HH:MM:SS,mmm.'))});
- srtInput.addEventListener('change',async()=>{const file=srtInput.files[0];if(file){textInput.value=await file.text();entries=parseSrt(textInput.value);draw(0);setStatus('SRT importado: '+entries.length+' subtítulos válidos. Pulsa actualizar vista previa si editas el texto.')}});
- byId('subtitlePreview').addEventListener('click',()=>{entries=parseSrt(textInput.value);draw(video?video.currentTime:0);setStatus(entries.length+' subtítulos preparados para la exportación.')});
+ srtInput.addEventListener('change',async()=>{const file=srtInput.files[0];if(file){textInput.value=await file.text();entries=parseSrt(textInput.value);refreshSubtitlePreview();setStatus('SRT importado: '+entries.length+' subtítulos válidos.')}});
+ function refreshSubtitlePreview(){entries=parseSrt(textInput.value);if(!entries.length){draw(0);setStatus('No se encontraron subtítulos válidos. Revisa las líneas de tiempo SRT.');return}let t=video?video.currentTime:entries[0].start;if(!activeAt(t))t=entries[0].start;if(video&&video.paused&&Math.abs(video.currentTime-t)>0.05){try{video.currentTime=t}catch(_){}}draw(t);setStatus(entries.length+' subtítulos cargados. Vista previa situada en '+fmtPreviewTime(t)+'.')}function fmtPreviewTime(t){const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=Math.floor(t%60);return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':')}byId('subtitlePreview').addEventListener('click',refreshSubtitlePreview);textInput.addEventListener('input',()=>{entries=parseSrt(textInput.value);if(entries.length){const t=video?video.currentTime:entries[0].start;draw(activeAt(t)?t:entries[0].start)}});
  if(video){video.addEventListener('play',()=>{stopLoop();loop()});video.addEventListener('pause',()=>{stopLoop();draw(video.currentTime)});video.addEventListener('seeked',()=>draw(video.currentTime))}
  ['subtitleStyle','subtitleColor','subtitleSize','subtitleOutline'].forEach(id=>byId(id).addEventListener('change',()=>draw(video?video.currentTime:0)));
  draw(0);
@@ -418,14 +418,14 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
   if(!canvas.captureStream||!window.MediaRecorder){setStatus('Tu navegador no admite exportación directa. Prueba con Chrome o Edge actualizado en una PC.');return}
   if(video.duration>900){setStatus('Por seguridad, esta versión limita la exportación a videos de 15 minutos.');return}
   try{
-   const oldTime=video.currentTime;video.pause();video.currentTime=0;await new Promise(resolve=>{if(video.readyState>=2)resolve();else video.addEventListener('loadeddata',resolve,{once:true})});
+   const oldTime=video.currentTime;video.pause();video.currentTime=0;await new Promise((resolve,reject)=>{if(video.readyState>=2)resolve();else{const timer=setTimeout(()=>reject(new Error('El vídeo tardó demasiado en prepararse.')),15000);video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve()},{once:true});video.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('No se pudo preparar el vídeo para exportarlo.'))},{once:true})}});
    const canvasStream=canvas.captureStream(30);let tracks=[...canvasStream.getVideoTracks()];
    if(video.captureStream){const audioStream=video.captureStream();tracks=tracks.concat(audioStream.getAudioTracks())}
    const stream=new MediaStream(tracks);const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
    if(!mime)throw new Error('No se encontró un formato WebM compatible en este navegador.');
    chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
    recorder.onerror=()=>setStatus('Hubo un error durante la grabación. Prueba con un video más corto.');
-   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='filex-subtitulos-croma.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);stream.getTracks().forEach(t=>t.stop());video.pause();video.currentTime=Math.min(oldTime,video.duration||oldTime);draw(video.currentTime);setStatus('¡Exportación terminada! Archivo WebM descargado. Si no tiene audio, tu navegador puede no permitir capturar la pista de audio del video.')};
+   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime});stream.getTracks().forEach(t=>t.stop());video.pause();video.currentTime=Math.min(oldTime,video.duration||oldTime);draw(video.currentTime);if(!blob.size){setStatus('La exportación quedó vacía. Prueba un clip más corto o usa Chrome actualizado.');return}const url=URL.createObjectURL(blob);let dl=document.getElementById('subtitleDownloadResult');if(!dl){dl=document.createElement('a');dl.id='subtitleDownloadResult';dl.className='tool primary';dl.style.display='inline-block';dl.style.marginTop='10px';dl.textContent='⬇️ Descargar vídeo subtitulado (.webm)';byId('subtitleExport').insertAdjacentElement('afterend',dl)}if(dl.dataset.url)URL.revokeObjectURL(dl.dataset.url);dl.href=url;dl.dataset.url=url;dl.download='filex-subtitulos-croma.webm';dl.hidden=false;try{const a=document.createElement('a');a.href=url;a.download=dl.download;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(_){}setStatus('Renderizado listo ('+(blob.size/1024/1024).toFixed(1)+' MB). Si no se descargó automáticamente, pulsa “Descargar vídeo subtitulado”.')};
    video.currentTime=0;await video.play();recorder.start(250);setStatus('Renderizando en tiempo real… mantén FileX abierto y no cambies de pestaña. El video se reproducirá durante la exportación.');
    const renderFrame=()=>{draw(video.currentTime);if(recorder&&recorder.state==='recording'&&!video.ended)requestAnimationFrame(renderFrame);else if(recorder&&recorder.state==='recording'){recorder.stop();video.pause()}};
    renderFrame();video.onended=()=>{if(recorder&&recorder.state==='recording')recorder.stop();video.pause()};
@@ -434,8 +434,8 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
 })();
 
 const welcome=$('filexWelcome');
-const FILEX_VERSION='1.9';
-const FILEX_VERSION_LABEL='FILEX v1.9 · SMART EDITION';
+const FILEX_VERSION='2.0';
+const FILEX_VERSION_LABEL='FILEX v2.0 · SMART EDITION';
 const updateStatus=$('filexUpdateStatus');
 let latestVersion='';
 function compareVersion(a,b){const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1}return 0}
@@ -470,6 +470,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
  const $=id=>document.getElementById(id);
  const btn=$('subtitleAutoTranscribe'),videoInput=$('subtitleVideo'),srtText=$('subtitleText'),status=$('subtitleAIStatus'),preview=$('subtitlePreview');
  if(!btn||!videoInput||!srtText||!status)return;
+ let srtDownload=document.getElementById('subtitleDownloadSrt');if(!srtDownload){srtDownload=document.createElement('button');srtDownload.id='subtitleDownloadSrt';srtDownload.type='button';srtDownload.className='tool';srtDownload.textContent='⬇️ Descargar subtítulos SRT';srtDownload.addEventListener('click',()=>{const text=srtText.value.trim();if(!text){say('Primero genera o escribe los subtítulos.');return}const blob=new Blob([text+'\\n'],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='filex-subtitulos.srt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say('Archivo SRT preparado. Si no se descargó, revisa las descargas del navegador.')});const actions=btn.parentElement;if(actions)actions.appendChild(srtDownload)}
  let activeWorker=null,cancelCapture=null,cancelReject=null;
  const say=t=>{status.textContent=t};
  const fmt=t=>{t=Math.max(0,t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=Math.floor(t%60),ms=Math.floor((t-Math.floor(t))*1000);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+','+String(ms).padStart(3,'0')};
