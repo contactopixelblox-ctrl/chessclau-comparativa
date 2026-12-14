@@ -30,7 +30,7 @@
 @media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{padding:13px}.panel{padding:12px}.top{align-items:flex-start}.pill{display:none}.sq{font-size:clamp(26px,9vw,52px)}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* Inicio principal · Beta 1.1 */
-#homeScreen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#174574 0,#09182b 48%,#050b14 100%);overflow:auto}
+#homeScreen{display:none!important;position:fixed;inset:0;z-index:1000;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#174574 0,#09182b 48%,#050b14 100%);overflow:auto}
 .home-card{width:min(760px,100%);border:1px solid #315579;border-radius:28px;padding:clamp(22px,5vw,46px);background:linear-gradient(145deg,#10243bfa,#091626fa);box-shadow:0 28px 90px #0009;text-align:center}
 .home-logo{width:82px;height:82px;margin:0 auto 14px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(135deg,#2b80dc,#17304c);font-size:49px;box-shadow:0 10px 35px #2c80dc44}
 .home-title{font-size:clamp(31px,7vw,52px);line-height:1.05;letter-spacing:-1.5px;margin:8px 0}
@@ -95,7 +95,7 @@
 </section></div>
 <footer class="footer">ChessClau Analysis · Proyecto independiente, no afiliado a Chess.com. <span class="footlinks"><a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noreferrer">Stockfish</a> · <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noreferrer">chess.js</a></span><div class="signature">© GS and GPT · Todos los derechos reservados.</div></footer>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+<script src="./chess.js"></script>
 <script>
 (() => {
 'use strict';
@@ -207,7 +207,7 @@ $('load').onclick=()=>loadPgn($('pgn').value);$('quickReview').onclick=()=>{if(l
 $('moves').onclick=e=>{const b=e.target.closest('[data-ply]');if(b){cursor=Number(b.dataset.ply);selected=null;render();}};
 const oldRender=render;render=function(){oldRender();updateCoach();const el=$('moves');el.innerHTML='';if(!moves.length){el.innerHTML='<span class="small">Importa una partida PGN para comenzar.</span>';return;}for(let i=0;i<moves.length;i+=2){const num=document.createElement('span');num.className='small';num.textContent=(i/2+1)+'.';el.appendChild(num);for(let j=i;j<Math.min(i+2,moves.length);j++){const btn=document.createElement('button');btn.className='move'+(cursor===j+1?' active':'');btn.dataset.ply=j+1;btn.textContent=moves[j];const a=analysis[j+1];if(a)btn.title=a.label+' · pérdida '+a.loss.toFixed(2);el.appendChild(btn);}}};
 $('export').onclick=()=>{const rows=Object.entries(analysis).sort((a,b)=>Number(a[0])-Number(b[0])).map(([ply,a])=>({ply:Number(ply),move:moves[Number(ply)-1],label:a.label,loss:a.loss,best:a.bestSan,score:a.score,pv:a.pv}));const data={title:'ChessClau Analysis report',generatedAt:new Date().toISOString(),moves:moves.length,summary:$('report').textContent,analysis:rows,pgn:moves.join(' ')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='chessclau-analysis-report.json';a.click();URL.revokeObjectURL(url);};
-render();setProgress(0,'Listo para analizar','Primero carga una partida PGN.');
+render();setProgress(0,'Listo para analizar','Pega el PGN o usa «Probar ejemplo». El tablero debe aparecer sin iniciar Stockfish.');
 })();
 </script><script>
 (() => {
