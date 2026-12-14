@@ -432,8 +432,8 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
 })();
 
 const welcome=$('filexWelcome');
-const FILEX_VERSION='1.8';
-const FILEX_VERSION_LABEL='FILEX v1.8 · SMART EDITION';
+const FILEX_VERSION='1.9';
+const FILEX_VERSION_LABEL='FILEX v1.9 · SMART EDITION';
 const updateStatus=$('filexUpdateStatus');
 let latestVersion='';
 function compareVersion(a,b){const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1}return 0}
@@ -468,25 +468,9 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
  const $=id=>document.getElementById(id);
  const btn=$('subtitleAutoTranscribe'), videoInput=$('subtitleVideo'), srtText=$('subtitleText'), status=$('subtitleAIStatus'), preview=$('subtitlePreview');
  if(!btn||!videoInput||!srtText||!status)return;
- let transcriber=null,loadingPromise=null,ffmpeg=null,ffmpegLoading=null;
+ let transcriber=null,loadingPromise=null;
  const say=t=>{status.textContent=t};
  const fmt=t=>{t=Math.max(0,t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=Math.floor(t%60),ms=Math.floor((t-Math.floor(t))*1000);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+','+String(ms).padStart(3,'0')};
- async function getFFmpeg(){
-  if(ffmpeg)return ffmpeg;
-  if(!ffmpegLoading)ffmpegLoading=(async()=>{
-   say('Cargando el extractor de audio para vídeo…');
-   const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
-   const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
-   const core='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
-   ffmpeg=new FFmpeg();
-   ffmpeg.on('progress',p=>{if(p&&Number.isFinite(p.progress))say('Preparando audio del vídeo: '+Math.round(p.progress*100)+'%')});
-   const workerURL='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js';
-   const localWorkerURL=await toBlobURL(workerURL,'text/javascript');
-   await ffmpeg.load({workerLoadURL:localWorkerURL,coreURL:await toBlobURL(core+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(core+'/ffmpeg-core.wasm','application/wasm')});
-   return ffmpeg;
-  })();
-  try{return await ffmpegLoading}catch(e){ffmpegLoading=null;ffmpeg=null;throw e}
- }
  async function getModel(){
   if(transcriber)return transcriber;
   if(!loadingPromise)loadingPromise=(async()=>{
@@ -500,37 +484,67 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
   })();
   try{return await loadingPromise}catch(e){loadingPromise=null;throw e}
  }
+ function captureVideoAudio(file){
+  return new Promise(async(resolve,reject)=>{
+   const url=URL.createObjectURL(file),video=document.createElement('video');
+   video.preload='auto';video.muted=false;video.volume=1;video.playsInline=true;video.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px';
+   let ctx=null,source=null,processor=null,gain=null,chunks=[],sampleCount=0,done=false;
+   const cleanup=()=>{video.pause();video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url);if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{})};
+   const fail=e=>{if(done)return;done=true;cleanup();reject(e instanceof Error?e:new Error('No se pudo capturar el audio del vídeo.'))};
+   video.onerror=()=>fail(new Error('El navegador no pudo abrir el vídeo. Prueba un MP4/WebM compatible.'));
+   video.onloadedmetadata=async()=>{
+    try{
+     if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error('No se pudo determinar la duración del vídeo.');
+     if(video.duration>600)throw new Error('Por estabilidad, la transcripción directa está limitada a vídeos de 10 minutos. Recorta el vídeo e inténtalo otra vez.');
+     ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+     await ctx.resume();
+     source=ctx.createMediaElementSource(video);
+     processor=ctx.createScriptProcessor(4096,2,1);
+     gain=ctx.createGain();gain.gain.value=0;
+     source.connect(processor);processor.connect(gain);gain.connect(ctx.destination);
+     processor.onaudioprocess=e=>{
+      if(done)return;
+      const input=e.inputBuffer,channels=input.numberOfChannels,frames=input.length;
+      const a=input.getChannelData(0),b=channels>1?input.getChannelData(1):a,copy=new Float32Array(frames);
+      for(let i=0;i<frames;i++)copy[i]=(a[i]+b[i])*0.5;
+      chunks.push(copy);sampleCount+=frames;
+      if(sampleCount>16000*600*2)fail(new Error('El audio supera el límite de memoria previsto. Usa un clip más corto.'));
+     };
+     video.onended=()=>{
+      if(done)return;done=true;
+      try{
+       const rate=ctx.sampleRate,total=Math.ceil(sampleCount*16000/rate),mono=new Float32Array(total);
+       let srcPos=0,dstPos=0;
+       for(const chunk of chunks){for(let i=0;i<chunk.length&&dstPos<total;i++){if(rate===16000)mono[dstPos++]=chunk[i];else{const target=Math.round((srcPos+i)*16000/rate);if(target>=0&&target<total)mono[target]=chunk[i]}}srcPos+=chunk.length}
+       if(!total||!mono.some(v=>Math.abs(v)>0.00001))throw new Error('No se detectó audio. Comprueba que el vídeo tenga sonido.');
+       cleanup();resolve({audio:mono,duration:video.duration,sampleRate:16000});
+      }catch(e){cleanup();reject(e)}
+     };
+     say('Reproduciendo el vídeo en segundo plano y capturando su audio… no cierres la pestaña.');
+     await video.play();
+    }catch(e){fail(e)}
+   };
+   document.body.appendChild(video);video.src=url;video.load();
+  });
+ }
  btn.addEventListener('click',async()=>{
   const file=videoInput.files&&videoInput.files[0];
   if(!file){say('Primero selecciona el vídeo que quieres transcribir.');return}
-  if(file.size>250*1024*1024){say('El vídeo supera 250 MB. Para evitar agotar la memoria, prueba con un clip más corto o un archivo más pequeño.');return}
+  if(file.size>250*1024*1024){say('El vídeo supera 250 MB. Prueba con un clip más corto o más pequeño.');return}
   btn.disabled=true;
-  let ctx=null,inputName='filex-input-video',wavName='filex-audio.wav';
   try{
-   say('Paso 1/3: extrayendo el audio del vídeo. Esto puede tardar la primera vez…');
-   const ff=await getFFmpeg();
-   const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
-   inputName='input.'+ext;
-   await ff.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
-   const exitCode=await ff.exec(['-i',inputName,'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',wavName]);
-   if(exitCode!==0)throw new Error('No se pudo extraer el audio. Comprueba que el vídeo tenga una pista de sonido.');
-   const wav=await ff.readFile(wavName);
-   const wavBuffer=wav.buffer.slice(wav.byteOffset,wav.byteOffset+wav.byteLength);
-   const AC=window.AudioContext||window.webkitAudioContext;
-   if(!AC)throw new Error('Este navegador no admite Web Audio.');
-   ctx=new AC();
-   const audio=await ctx.decodeAudioData(wavBuffer);
-   if(audio.duration>1800)throw new Error('La transcripción local está limitada a 30 minutos de audio.');
+   say('Paso 1/3: preparando la captura de audio del vídeo…');
+   const captured=await captureVideoAudio(file);
    say('Paso 2/3: cargando el modelo de reconocimiento de voz…');
    const model=await getModel();
-   say('Paso 3/3: reconociendo el habla. Tu equipo puede tardar varios minutos…');
-   const result=await model(audio.getChannelData(0),{sampling_rate:16000,return_timestamps:'chunk',chunk_length_s:30,stride_length_s:5});
+   say('Paso 3/3: reconociendo el habla. La velocidad depende de tu dispositivo…');
+   const result=await model(captured.audio,{sampling_rate:captured.sampleRate,return_timestamps:'chunk',chunk_length_s:30,stride_length_s:5});
    const chunks=(result.chunks||[]).filter(c=>c.text&&c.text.trim());
    let blocks=[];
    if(chunks.length){
     blocks=chunks.map((c,i)=>{const ts=c.timestamp||[i*3,(i+1)*3];let start=Number.isFinite(ts[0])?ts[0]:i*3,end=Number.isFinite(ts[1])?ts[1]:start+3;if(end<=start)end=start+2;return (i+1)+'\n'+fmt(start)+' --> '+fmt(end)+'\n'+c.text.trim()});
    }else if(result.text&&result.text.trim()){
-    const words=result.text.trim().split(/\s+/),duration=audio.duration,per=Math.max(1,duration/Math.ceil(words.length/7));
+    const words=result.text.trim().split(/\s+/),duration=captured.duration,per=Math.max(1,duration/Math.ceil(words.length/7));
     for(let i=0;i<words.length;i+=7)blocks.push((blocks.length+1)+'\n'+fmt(i/7*per)+' --> '+fmt(Math.min(duration,(i/7+1)*per))+'\n'+words.slice(i,i+7).join(' '));
    }
    if(!blocks.length)throw new Error('No se detectó voz clara. Prueba con un audio más nítido.');
@@ -538,12 +552,8 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
    say('¡Listo! Se generaron '+blocks.length+' segmentos. Revisa el texto y los tiempos; la IA puede equivocarse.');
    if(preview)preview.click();
   }catch(e){
-   const msg=e&&e.message?e.message:'error desconocido';
-   say('No se pudo transcribir: '+msg+'. Comprueba la conexión, usa Chrome/Edge actualizado e inténtalo con un vídeo más corto.');
-  }finally{
-   if(ctx)try{await ctx.close()}catch{}
-   btn.disabled=false;
-  }
+   say('No se pudo transcribir: '+(e&&e.message?e.message:'error desconocido')+'. Comprueba que el vídeo tenga audio y usa Chrome/Edge actualizado.');
+  }finally{btn.disabled=false}
  });
 })();
 </script>
