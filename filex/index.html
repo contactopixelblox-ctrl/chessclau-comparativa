@@ -280,7 +280,7 @@ async function checkFileXUpdate(manual=false){
   const response=await fetch('https://raw.githubusercontent.com/contactopixelblox-ctrl/chessclau-comparativa/main/filex/index.html?check='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('No se pudo consultar GitHub');
   const html=await response.text();
-  const match=html.match(/FILEX v([0-9]+(?:\\.[0-9]+)*)\\s*·\\s*SMART EDITION/i);
+  const match=html.match(/FILEX v([0-9]+(?:\.[0-9]+)*)\s*·\s*SMART EDITION/i);
   if(!match)throw new Error('No se encontró la versión publicada');
   latestVersion=match[1];
   if(compareVersion(latestVersion,FILEX_VERSION)>0){
