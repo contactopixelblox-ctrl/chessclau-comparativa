@@ -53,7 +53,7 @@
   <h1>FILE <span>X</span></h1>
   <p>Tu espacio para convertir, comprimir y transformar archivos. Herramientas rápidas, gratis y con un diseño pensado para ti.</p>
   <button class="welcome-start" id="filexStart" type="button">▶ Iniciar</button>
-  <small class="welcome-version">FILEX v1.5 · SMART EDITION</small>
+  <small class="welcome-version">FILEX v1.6 · SMART EDITION</small>
   <button class="welcome-check-update" id="filexCheckUpdate" type="button">🔄 Buscar actualizaciones</button>
   <p id="filexUpdateStatus" class="filex-update-status" role="status" aria-live="polite"></p>
  </div>
@@ -66,10 +66,10 @@
 <section class="panel" id="converterPanel"><h2>Convertidor de archivos</h2><p class="sub">Selecciona un archivo y el formato de salida. Las conversiones disponibles se ejecutan en tu navegador.</p>
 <div class="drop" id="drop"><div class="upload-icon">↑</div><strong>Arrastra tu archivo aquí</strong><small>o toca para buscar en tu dispositivo<br>PDF, imágenes, texto, CSV, JSON y hojas de cálculo compatibles</small><input id="file" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.gif,.txt,.csv,.json,.xlsx,.xls,.html,.svg"></div>
 <div class="file-info" id="fileInfo"><div class="file-badge" id="fileBadge">FILE</div><div class="file-meta"><strong id="fileName"></strong><small id="fileSize"></small></div><button class="xbtn" id="remove" aria-label="Quitar archivo">×</button></div>
-<label class="field" for="ocrLang">Idioma del OCR</label><select class="select" id="ocrLang"><option value="spa+eng">Español + inglés (recomendado)</option><option value="spa">Solo español</option><option value="eng">Solo inglés</option></select><small style="display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:6px">Elige el idioma principal para mejorar el reconocimiento. El motor puede tardar más la primera vez.</small><label class="field" for="format">Convertir a</label><select class="select" id="format"><option value="auto">Detectar formatos compatibles</option><option value="png">Imagen PNG</option><option value="jpg">Imagen JPG</option><option value="webp">Imagen WebP</option><option value="pdf">Documento PDF</option><option value="txt">Texto TXT</option><option value="docx">Word editable DOCX</option><option value="ocr-txt">OCR → texto TXT</option><option value="ocr-docx">OCR → Word editable DOCX</option><option value="csv">Tabla CSV</option><option value="json">Datos JSON</option><option value="xlsx">Hoja de cálculo XLSX</option></select>
+<label class="field" for="ocrLang">Idioma del OCR</label><select class="select" id="ocrLang"><option value="spa+eng">Español + inglés (recomendado)</option><option value="spa">Solo español</option><option value="eng">Solo inglés</option></select><small style="display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:6px">Elige el idioma principal para mejorar el reconocimiento. El motor puede tardar más la primera vez.</small><label class="field" for="format">Convertir a</label><select class="select" id="format"><option value="auto">Detectar formatos compatibles</option><option value="png">Imagen PNG</option><option value="jpg">Imagen JPG</option><option value="webp">Imagen WebP</option><option value="pdf">Documento PDF</option><option value="txt">Texto TXT</option><option value="docx">Word editable DOCX (texto/OCR)</option><option value="pdf-docx-visual">📐 PDF → Word con fidelidad visual (fórmulas)</option><option value="ocr-txt">OCR → texto TXT</option><option value="ocr-docx">OCR → Word editable DOCX</option><option value="csv">Tabla CSV</option><option value="json">Datos JSON</option><option value="xlsx">Hoja de cálculo XLSX</option></select>
 <button class="convert" id="go" disabled>Convertir archivo →</button>
 <div class="progress-wrap" id="progress"><div class="progress-head"><span id="progressLabel">Preparando…</span><span id="percent">0%</span></div><div class="track"><div class="bar" id="bar"></div></div></div><div class="status" id="status" role="status" aria-live="polite">Elige un archivo para comenzar.</div><div id="ocrPreviewWrap" class="hidden" style="margin-top:14px"><label class="field" for="ocrPreview">Vista previa del texto reconocido</label><textarea id="ocrPreview" class="select" rows="9" spellcheck="false" placeholder="El texto reconocido aparecerá aquí…"></textarea><div id="ocrQuality" class="status" role="status" aria-live="polite"></div><small style="display:block;color:var(--muted);font-size:11px;line-height:1.6;margin-top:6px">Revisa y corrige el texto aquí. Puedes descargar esta versión corregida como TXT o Word.</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="tool" id="ocrSaveTxt" type="button">⬇️ Descargar TXT corregido</button><button class="tool" id="ocrSaveDocx" type="button">📝 Descargar Word corregido</button></div></div>
-<div class="note"><b>Importante:</b> no todos los formatos se pueden convertir entre sí. FileX solo habilita las conversiones implementadas; los formatos complejos pueden requerir herramientas adicionales. Los archivos no se envían a un servidor de FileX.</div>
+<div class="note"><b>PDF matemático:</b> elige “PDF → Word con fidelidad visual (fórmulas)” para conservar páginas, fórmulas, diagramas y disposición como imágenes de alta resolución dentro de Word. Es ideal para libros escaneados o con ecuaciones complejas; las páginas insertadas no serán texto editable. Para texto editable usa “Word editable DOCX (texto/OCR)” y revisa los resultados.<br><br><b>Importante:</b> no todos los formatos se pueden convertir entre sí. FileX solo habilita las conversiones implementadas; los formatos complejos pueden requerir herramientas adicionales. Los archivos no se envían a un servidor de FileX.</div>
 </section>
 <aside class="panel"><h2 class="tools-title">Herramientas rápidas</h2><div class="tool-grid">
 <button class="tool" data-to="png"><span class="ico">🖼️</span><strong>Imagen a PNG</strong><small>Convierte imágenes compatibles a PNG.</small></button>
@@ -150,8 +150,34 @@ async function extractPdfText(file){if(!window.pdfjsLib)throw new Error('No se p
 function imageFromFile(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('No se pudo leer la imagen.'))};img.src=url})}
 async function imageBlob(img,type,quality){const canvas=document.createElement('canvas');canvas.width=img.naturalWidth||img.width;canvas.height=img.naturalHeight||img.height;const ctx=canvas.getContext('2d');if(type==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}ctx.drawImage(img,0,0);return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('El navegador no pudo generar ese formato.')),type,quality))}
 async function pdfPageToImage(file,type){if(!window.pdfjsLib)throw new Error('No se pudo cargar el lector PDF. Comprueba tu conexión e inténtalo de nuevo.');if(!window.JSZip)throw new Error('No se pudo cargar el creador ZIP. Comprueba tu conexión e inténtalo de nuevo.');const data=new Uint8Array(await file.arrayBuffer()),pdf=await pdfjsLib.getDocument({data}).promise,zip=new JSZip(),base=file.name.replace(/\.pdf$/i,''),ext=type==='image/jpeg'?'jpg':type==='image/webp'?'webp':'png';for(let i=1;i<=pdf.numPages;i++){progress(Math.round((i-1)/pdf.numPages*80),'Convirtiendo página '+i+' de '+pdf.numPages+'…');const page=await pdf.getPage(i),viewport=page.getViewport({scale:1.8}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;const blob=await new Promise(r=>canvas.toBlob(b=>r(b),type,.92));if(!blob)throw new Error('No se pudo crear la imagen de la página '+i);zip.file(base+'-pagina-'+String(i).padStart(3,'0')+'.'+ext,blob);await new Promise(r=>setTimeout(r,0))}progress(88,'Empaquetando '+pdf.numPages+' imágenes en ZIP…');return await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}},m=>progress(88+Math.round(m.percent*.12),'Creando ZIP… '+Math.round(m.percent)+'%'))}
+
+async function pdfToVisualDocx(file){
+ if(!window.pdfjsLib||!window.docx)throw new Error('No se pudieron cargar los motores PDF/Word. Comprueba tu conexión.');
+ const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+ if(pdf.numPages>100)throw new Error('Por seguridad, esta conversión está limitada a 100 páginas por documento.');
+ const {Document,Packer,Paragraph,ImageRun}=window.docx;
+ const children=[];
+ for(let i=1;i<=pdf.numPages;i++){
+  progress(Math.round((i-1)/pdf.numPages*88),'Conservando fórmulas y diseño · página '+i+' de '+pdf.numPages);
+  const page=await pdf.getPage(i),viewport=page.getViewport({scale:2});
+  const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({canvasContext:ctx,viewport,background:'rgb(255,255,255)'}).promise;
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('No se pudo renderizar la página '+i+'.')),'image/png'));
+  const data=new Uint8Array(await blob.arrayBuffer());
+  const maxW=540,maxH=700,scale=Math.min(maxW/canvas.width,maxH/canvas.height);
+  children.push(new Paragraph({alignment:'center',spacing:{before:0,after:0},pageBreakBefore:i>1,children:[new ImageRun({data,transformation:{width:Math.max(1,Math.round(canvas.width*scale)),height:Math.max(1,Math.round(canvas.height*scale))},type:'png'})]}));
+  canvas.width=1;canvas.height=1;
+  await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ progress(94,'Creando documento Word con páginas de alta resolución…');
+ const doc=new Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:420,right:420,bottom:420,left:420}}},children}]});
+ return Packer.toBlob(doc);
+}
+
 async function convert(){if(!selected)return;const ext=$('format').value;const srcExt=selected.name.split('.').pop().toLowerCase();$('go').disabled=true;progress(4,'Preparando conversión…');setStatus('Procesando en este dispositivo…');try{let blob,filename;const imageTypes={png:'image/png',jpg:'image/jpeg',webp:'image/webp'};
-if(ext==='docx'||ext==='ocr-txt'||ext==='ocr-docx'){
+if(ext==='pdf-docx-visual'){if(srcExt!=='pdf')throw new Error('Para conservar las fórmulas y el diseño, selecciona primero un archivo PDF.');blob=await pdfToVisualDocx(selected);filename=outName('docx');}
+else if(ext==='docx'||ext==='ocr-txt'||ext==='ocr-docx'){
 let recognized='';
 if(ext==='docx'&&srcExt==='pdf'){const result=await extractPdfText(selected);recognized=result.text;if(recognized.replace(/\s/g,'').length<20){setStatus('PDF escaneado detectado: iniciando OCR…');recognized='';for(let i=1;i<=result.pdf.numPages;i++){progress(Math.round((i-1)/result.pdf.numPages*90),'OCR de página '+i+' de '+result.pdf.numPages);const page=await result.pdf.getPage(i),viewport=page.getViewport({scale:1.6}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;recognized+='\n\n'+await ocrImage(canvas,p=>progress(Math.min(95,Math.round(((i-1+p/100)/result.pdf.numPages)*95)),'Reconociendo texto · página '+i));}}}
 else if(ext==='docx'&&['txt','csv','json','html'].includes(srcExt)){recognized=await readText(selected)}
@@ -406,8 +432,8 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
 })();
 
 const welcome=$('filexWelcome');
-const FILEX_VERSION='1.5';
-const FILEX_VERSION_LABEL='FILEX v1.5 · SMART EDITION';
+const FILEX_VERSION='1.6';
+const FILEX_VERSION_LABEL='FILEX v1.6 · SMART EDITION';
 const updateStatus=$('filexUpdateStatus');
 let latestVersion='';
 function compareVersion(a,b){const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1}return 0}
