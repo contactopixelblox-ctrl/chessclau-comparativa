@@ -12,7 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<!-- FFmpeg se carga bajo demanda cuando se usa el compresor o conversor de audio. -->
 <style>
 :root{color-scheme:dark;--bg:#071225;--panel:#0d1b31;--panel2:#10223d;--line:#223b5e;--text:#edf5ff;--muted:#9db0cc;--blue:#4e8dff;--cyan:#56d5f4;--ok:#6be4bb;--danger:#ff8c9b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -10%,#123a70 0,transparent 42%),radial-gradient(ellipse at 100% 25%,#0c3150 0,transparent 32%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}button,input,select{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px;font:700 26px 'Space Grotesk',sans-serif;letter-spacing:-1px}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#5e9bff,#45d7ed);color:#061328;box-shadow:0 8px 28px #3189ff45;font-size:22px}.privacy{border:1px solid #23544f;background:#0c2a32;color:#9cf2d8;padding:8px 12px;border-radius:99px;font-size:12px}.hero{text-align:center;padding:54px 0 34px;animation:rise .65s ease both}.eyebrow{color:#79dff5;text-transform:uppercase;letter-spacing:2.8px;font-size:11px;font-weight:700}.hero h1{font:700 clamp(36px,6vw,64px)/1.04 'Space Grotesk',sans-serif;letter-spacing:-2.7px;margin:17px auto 14px;max-width:760px}.hero h1 span{background:linear-gradient(90deg,#7caaff,#64e1f4);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:620px;margin:0 auto;line-height:1.7;font-size:15px}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.panel{background:linear-gradient(160deg,#10223bea,#0b192bea);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 60px #0002;animation:rise .7s ease both}.panel h2{font:600 18px 'Space Grotesk',sans-serif;margin:0 0 7px}.sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 18px}.drop{border:1.5px dashed #41618b;border-radius:17px;min-height:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;cursor:pointer;transition:.22s;background:#09172a88}.drop:hover,.drop.drag{border-color:var(--cyan);background:#12304b88;transform:translateY(-2px)}.upload-icon{width:48px;height:48px;border-radius:15px;background:#173b67;color:#85dfff;display:grid;place-items:center;font-size:24px;margin-bottom:12px}.drop strong{font-size:15px}.drop small{color:var(--muted);margin-top:7px;line-height:1.6}.file-info{display:none;align-items:center;gap:12px;padding:13px;margin-top:13px;border-radius:13px;background:#08162a;border:1px solid var(--line)}.file-badge{width:39px;height:43px;border-radius:9px;background:#193a63;display:grid;place-items:center;color:#9bd8ff;font-size:11px;font-weight:700}.file-meta{flex:1;min-width:0}.file-meta strong{display:block;overflow-wrap:anywhere;font-size:13px}.file-meta small{color:var(--muted)}.xbtn{border:0;background:#203652;color:#d8e9ff;border-radius:8px;width:31px;height:31px;cursor:pointer}.field{display:block;color:#c4d3e9;font-size:12px;font-weight:600;margin:18px 0 8px}.select{width:100%;padding:13px 14px;border:1px solid #2a466b;border-radius:12px;color:var(--text);background:#09172a;outline:none}.select:focus{border-color:var(--blue)}.convert{width:100%;margin-top:18px;border:0;border-radius:13px;padding:14px 16px;color:#06152a;font-weight:700;background:linear-gradient(100deg,#79a9ff,#5ce0ee);cursor:pointer;box-shadow:0 8px 25px #438fff2b;transition:transform .2s,filter .2s}.convert:hover{transform:translateY(-2px);filter:brightness(1.07)}.convert:disabled{opacity:.45;cursor:not-allowed;transform:none}.progress-wrap{display:none;margin-top:17px}.progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}.track{height:7px;background:#1d304b;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#6095ff,#5de2ed);border-radius:20px;transition:width .25s}.status{font-size:13px;line-height:1.6;margin-top:12px;min-height:21px;color:var(--muted)}.status.good{color:var(--ok)}.status.bad{color:var(--danger)}.tools-title{font:600 18px 'Space Grotesk',sans-serif;margin:0 0 14px}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tool{border:1px solid #203b5e;background:#0b1a30;border-radius:14px;padding:14px;text-align:left;cursor:pointer;color:var(--text);transition:.2s}.tool:hover{border-color:#548cda;transform:translateY(-2px);background:#112747}.tool .ico{font-size:21px;display:block;margin-bottom:10px}.tool strong{display:block;font-size:13px}.tool small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:5px}.note{border:1px solid #25486d;background:#0b1c32;border-radius:14px;padding:14px;margin-top:16px;font-size:12px;color:var(--muted);line-height:1.7}.note b{color:#b8d9ff}.history{margin-top:18px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #20344f;padding:12px 0;font-size:12px}.history-item span{color:var(--muted)}footer{text-align:center;color:#7186a4;font-size:12px;margin-top:32px;line-height:1.7}.hidden{display:none!important}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:760px){.shell{padding:18px 14px 42px}.hero{padding:42px 0 26px}.hero h1{letter-spacing:-1.7px}.layout{grid-template-columns:1fr}.panel{padding:18px}.privacy{font-size:10px}.tool-grid{grid-template-columns:1fr 1fr}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
  .main-menu{display:flex;gap:8px;align-items:center;margin:18px 0 22px;padding:8px;border:1px solid var(--line);border-radius:16px;background:rgba(8,23,44,.88);position:sticky;top:8px;z-index:20;overflow-x:auto;scrollbar-width:thin;backdrop-filter:blur(14px)}.main-menu a{flex:0 0 auto;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;padding:10px 13px;border-radius:10px;transition:background .2s,color .2s,transform .2s}.main-menu a:hover,.main-menu a:focus-visible{background:var(--panel2);color:var(--text);transform:translateY(-1px);outline:1px solid var(--blue)}.main-menu a:first-child{background:#16345b;color:#fff}@media(max-width:760px){.main-menu{margin:14px 0 18px;top:4px;padding:6px}.main-menu a{font-size:11px;padding:10px 11px}}
@@ -206,9 +206,11 @@ progress(100,'¡Conversión completada!');if(filename)download(blob,filename);ad
 $('go').addEventListener('click',convert);
 $('ocrSaveTxt').addEventListener('click',()=>{const text=$('ocrPreview').value;if(!text.trim()){$('ocrQuality').textContent='No hay texto para descargar.';return}const blob=new Blob([text],{type:'text/plain;charset=utf-8'});download(blob,selected?selected.name.replace(/\.[^.]+$/,'')+'-corregido.txt':'texto-corregido.txt');$('ocrQuality').textContent='✓ TXT corregido descargado.'});
 $('ocrSaveDocx').addEventListener('click',async()=>{const text=$('ocrPreview').value;if(!text.trim()){$('ocrQuality').textContent='No hay texto para descargar.';return}const btn=$('ocrSaveDocx');btn.disabled=true;btn.textContent='Preparando Word…';try{const blob=await makeDocx(text);download(blob,selected?selected.name.replace(/\.[^.]+$/,'')+'-corregido.docx':'texto-corregido.docx');$('ocrQuality').textContent='✓ Word corregido descargado.'}catch(e){$('ocrQuality').textContent=e.message||'No se pudo crear el Word.'}finally{btn.disabled=false;btn.textContent='📝 Descargar Word corregido'}});
-let ffmpegInstance=null;
-async function getFFmpeg(){if(ffmpegInstance)return ffmpegInstance;if(!window.FFmpegWASM||!window.FFmpegWASM.FFmpeg)throw new Error('No se pudo cargar FFmpeg. Revisa tu conexión y vuelve a intentarlo.');const ffmpeg=new window.FFmpegWASM.FFmpeg();const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';const toBlobURL=async(url,type)=>{const response=await fetch(url);if(!response.ok)throw new Error('No se pudo descargar el motor de vídeo.');return URL.createObjectURL(new Blob([await response.arrayBuffer()],{type}))};$('mp4Status').textContent='Descargando motor de vídeo (solo la primera vez)…';await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});ffmpegInstance=ffmpeg;return ffmpeg}
-$('mp4Quality').addEventListener('input',()=>{$('mp4QualityText').textContent=$('mp4Quality').value});$('mp4Mode').addEventListener('change',()=>{const lossless=$('mp4Mode').value==='lossless';$('mp4Resolution').disabled=lossless;$('mp4Quality').disabled=lossless;$('mp4Audio').disabled=lossless;if(lossless){$('mp4Label').textContent='El modo sin pérdida copia los flujos existentes.'}});$('mp4Mode').dispatchEvent(new Event('change'));$('mp4Go').addEventListener('click',async()=>{const file=$('mp4File').files[0];if(!file){$('mp4Status').textContent='Selecciona un archivo MP4 primero.';return}const btn=$('mp4Go');btn.disabled=true;$('mp4Progress').style.display='block';$('mp4Bar').style.width='0%';$('mp4Percent').textContent='0%';$('mp4Label').textContent='Preparando…';$('mp4Status').textContent='Procesando en tu dispositivo…';let ffmpeg;try{ffmpeg=await getFFmpeg();const logListener=({message})=>{const match=message.match(/time=([0-9:.]+)/);if(match){$('mp4Label').textContent='Procesando vídeo…'}};ffmpeg.on('log',logListener);const progressListener=({progress})=>{const p=Math.max(0,Math.min(99,Math.round(progress*100)));$('mp4Bar').style.width=p+'%';$('mp4Percent').textContent=p+'%';$('mp4Label').textContent='Comprimiendo vídeo…'};ffmpeg.on('progress',progressListener);const input='input.mp4',output='filex-optimized.mp4';await ffmpeg.writeFile(input,new Uint8Array(await file.arrayBuffer()));const mode=$('mp4Mode').value;const resolution=$('mp4Resolution').value;const crf=Number($('mp4Quality').value);const audio=$('mp4Audio').value;let args;if(mode==='lossless'){args=['-i',input,'-map','0','-c','copy','-movflags','+faststart',output]}else{args=['-i',input];if(resolution!=='original'){const height=Number(resolution);args.push('-vf','scale=-2:min('+height+'\,ih)')}args.push('-c:v','libx264','-preset','medium','-crf',String(crf));if(audio==='none')args.push('-an');else args.push('-c:a','aac','-b:a',audio==='keep'?'192k':audio+'k');args.push('-movflags','+faststart',output)}$('mp4Label').textContent=mode==='lossless'?'Optimizando sin recodificar…':'Recodificando en alta calidad…';await ffmpeg.exec(args);const data=await ffmpeg.readFile(output);const blob=new Blob([data.buffer],{type:'video/mp4'});download(blob,file.name.replace(/\.mp4$/i,'')+'-filex.mp4');$('mp4Bar').style.width='100%';$('mp4Percent').textContent='100%';$('mp4Label').textContent='¡Listo!';const diff=file.size-blob.size;const result=diff>0?'Se redujo '+((diff/file.size)*100).toFixed(1)+'%':diff<0?'El resultado es '+((Math.abs(diff)/file.size)*100).toFixed(1)+'% más grande':'El tamaño quedó igual';$('mp4Status').textContent='Descarga lista: '+fmtBytes(file.size)+' → '+fmtBytes(blob.size)+'. '+result+'.';$('mp4Status').className='status good';try{await ffmpeg.deleteFile(input);await ffmpeg.deleteFile(output)}catch(_){} }catch(e){console.error(e);$('mp4Status').textContent='No se pudo procesar el MP4: '+(e.message||'error inesperado')+'. Prueba un archivo más pequeño o un navegador actualizado.';$('mp4Status').className='status bad'}finally{btn.disabled=false}});
+let ffmpegInstance=null,ffmpegScriptPromise=null,ffmpegBlobURLs=[];
+async function loadFFmpegScript(){if(window.FFmpegWASM&&window.FFmpegWASM.FFmpeg)return;if(!ffmpegScriptPromise){ffmpegScriptPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js';script.onload=()=>window.FFmpegWASM&&window.FFmpegWASM.FFmpeg?resolve():reject(new Error('La biblioteca FFmpeg se descargó, pero no se inicializó.'));script.onerror=()=>{ffmpegScriptPromise=null;reject(new Error('No se pudo descargar la biblioteca FFmpeg. Comprueba tu conexión.'));};document.head.appendChild(script);});}return ffmpegScriptPromise}
+async function ffmpegBlobURL(url,type){const response=await fetch(url);if(!response.ok)throw new Error('No se pudo descargar un componente de FFmpeg ('+response.status+').');const blobURL=URL.createObjectURL(new Blob([await response.arrayBuffer()],{type}));ffmpegBlobURLs.push(blobURL);return blobURL}
+async function getFFmpeg(){if(ffmpegInstance)return ffmpegInstance;await loadFFmpegScript();const ffmpeg=new window.FFmpegWASM.FFmpeg();const core='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';const worker='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js';$('mp4Status').textContent='Preparando el motor multimedia (solo la primera vez)…';const [classWorkerURL,coreURL,wasmURL]=await Promise.all([ffmpegBlobURL(worker,'text/javascript'),ffmpegBlobURL(core+'/ffmpeg-core.js','text/javascript'),ffmpegBlobURL(core+'/ffmpeg-core.wasm','application/wasm')]);await ffmpeg.load({classWorkerURL,coreURL,wasmURL});ffmpegInstance=ffmpeg;return ffmpeg}
+$('mp4Quality').addEventListener('input',()=>{$('mp4QualityText').textContent=$('mp4Quality').value});$('mp4Mode').addEventListener('change',()=>{const lossless=$('mp4Mode').value==='lossless';$('mp4Resolution').disabled=lossless;$('mp4Quality').disabled=lossless;$('mp4Audio').disabled=lossless;if(lossless){$('mp4Label').textContent='El modo sin pérdida copia los flujos existentes.'}});$('mp4Mode').dispatchEvent(new Event('change'));$('mp4Go').addEventListener('click',async()=>{const file=$('mp4File').files[0];if(!file){$('mp4Status').textContent='Selecciona un archivo MP4 primero.';return}const btn=$('mp4Go');btn.disabled=true;$('mp4Progress').style.display='block';$('mp4Bar').style.width='0%';$('mp4Percent').textContent='0%';$('mp4Label').textContent='Preparando…';$('mp4Status').textContent='Procesando en tu dispositivo…';let ffmpeg;try{ffmpeg=await getFFmpeg();const logListener=({message})=>{const match=message.match(/time=([0-9:.]+)/);if(match){$('mp4Label').textContent='Procesando vídeo…'}};ffmpeg.on('log',logListener);const progressListener=({progress})=>{const p=Math.max(0,Math.min(99,Math.round(progress*100)));$('mp4Bar').style.width=p+'%';$('mp4Percent').textContent=p+'%';$('mp4Label').textContent='Comprimiendo vídeo…'};ffmpeg.on('progress',progressListener);const input='input.mp4',output='filex-optimized.mp4';await ffmpeg.writeFile(input,new Uint8Array(await file.arrayBuffer()));const mode=$('mp4Mode').value;const resolution=$('mp4Resolution').value;const crf=Number($('mp4Quality').value);const audio=$('mp4Audio').value;let args;if(mode==='lossless'){args=['-i',input,'-map','0','-c','copy','-movflags','+faststart',output]}else{args=['-i',input];if(resolution!=='original'){const height=Number(resolution);args.push('-vf','scale=-2:min('+height+'\,ih)')}args.push('-c:v','libx264','-preset','medium','-crf',String(crf));if(audio==='none')args.push('-an');else args.push('-c:a','aac','-b:a',audio==='keep'?'192k':audio+'k');args.push('-movflags','+faststart',output)}$('mp4Label').textContent=mode==='lossless'?'Optimizando sin recodificar…':'Recodificando en alta calidad…';await ffmpeg.exec(args);const data=await ffmpeg.readFile(output);const blob=new Blob([data],{type:'video/mp4'});download(blob,file.name.replace(/\.mp4$/i,'')+'-filex.mp4');$('mp4Bar').style.width='100%';$('mp4Percent').textContent='100%';$('mp4Label').textContent='¡Listo!';const diff=file.size-blob.size;const result=diff>0?'Se redujo '+((diff/file.size)*100).toFixed(1)+'%':diff<0?'El resultado es '+((Math.abs(diff)/file.size)*100).toFixed(1)+'% más grande':'El tamaño quedó igual';$('mp4Status').textContent='Descarga lista: '+fmtBytes(file.size)+' → '+fmtBytes(blob.size)+'. '+result+'.';$('mp4Status').className='status good';try{await ffmpeg.deleteFile(input);await ffmpeg.deleteFile(output)}catch(_){} }catch(e){console.error(e);$('mp4Status').textContent='No se pudo procesar el MP4: '+(e.message||'error inesperado')+'. Prueba un archivo más pequeño o un navegador actualizado.';$('mp4Status').className='status bad'}finally{btn.disabled=false}});
 
 
 $('audioFormat').addEventListener('change',()=>{const wav=$('audioFormat').value==='wav';$('audioBitrate').disabled=wav;});
@@ -466,37 +468,27 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
 <script type="module">
 (async()=>{
  const $=id=>document.getElementById(id);
- const btn=$('subtitleAutoTranscribe'), videoInput=$('subtitleVideo'), srtText=$('subtitleText'), status=$('subtitleAIStatus'), preview=$('subtitlePreview');
+ const btn=$('subtitleAutoTranscribe'),videoInput=$('subtitleVideo'),srtText=$('subtitleText'),status=$('subtitleAIStatus'),preview=$('subtitlePreview');
  if(!btn||!videoInput||!srtText||!status)return;
- let transcriber=null,loadingPromise=null;
+ let activeWorker=null,cancelCapture=null;
  const say=t=>{status.textContent=t};
  const fmt=t=>{t=Math.max(0,t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=Math.floor(t%60),ms=Math.floor((t-Math.floor(t))*1000);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+','+String(ms).padStart(3,'0')};
- async function getModel(){
-  if(transcriber)return transcriber;
-  if(!loadingPromise)loadingPromise=(async()=>{
-   say('Descargando el modelo de voz por primera vez… puede tardar.');
-   const mod=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
-   transcriber=await mod.pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{progress_callback:p=>{
-    if(p&&p.status==='progress'&&p.total)say('Descargando modelo de voz: '+Math.round(p.loaded/p.total*100)+'%');
-    else if(p&&p.status==='download')say('Descargando modelo de voz…');
-   }});
-   return transcriber;
-  })();
-  try{return await loadingPromise}catch(e){loadingPromise=null;throw e}
- }
+ let cancelBtn=document.getElementById('subtitleCancelTranscribe');
+ if(!cancelBtn){cancelBtn=document.createElement('button');cancelBtn.id='subtitleCancelTranscribe';cancelBtn.type='button';cancelBtn.className='tool';cancelBtn.textContent='Cancelar';cancelBtn.hidden=true;btn.insertAdjacentElement('afterend',cancelBtn)}
  function captureVideoAudio(file){
-  return new Promise(async(resolve,reject)=>{
+  return new Promise((resolve,reject)=>{
    const url=URL.createObjectURL(file),video=document.createElement('video');
    video.preload='auto';video.muted=false;video.volume=1;video.playsInline=true;video.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px';
    let ctx=null,source=null,processor=null,gain=null,chunks=[],sampleCount=0,done=false;
-   const cleanup=()=>{video.pause();video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url);if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{})};
+   const cleanup=()=>{video.pause();video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url);if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});cancelCapture=null};
    const fail=e=>{if(done)return;done=true;cleanup();reject(e instanceof Error?e:new Error('No se pudo capturar el audio del vídeo.'))};
+   cancelCapture=()=>fail(new Error('Transcripción cancelada.'));
    video.onerror=()=>fail(new Error('El navegador no pudo abrir el vídeo. Prueba un MP4/WebM compatible.'));
    video.onloadedmetadata=async()=>{
     try{
      if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error('No se pudo determinar la duración del vídeo.');
-     if(video.duration>600)throw new Error('Por estabilidad, la transcripción directa está limitada a vídeos de 10 minutos. Recorta el vídeo e inténtalo otra vez.');
-     ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+     if(video.duration>1800)throw new Error('Por estabilidad, esta versión admite vídeos de hasta 30 minutos. Recorta el vídeo e inténtalo otra vez.');
+     ctx=new (window.AudioContext||window.webkitAudioContext)();
      await ctx.resume();
      source=ctx.createMediaElementSource(video);
      processor=ctx.createScriptProcessor(4096,2,1);
@@ -508,53 +500,60 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
       const a=input.getChannelData(0),b=channels>1?input.getChannelData(1):a,copy=new Float32Array(frames);
       for(let i=0;i<frames;i++)copy[i]=(a[i]+b[i])*0.5;
       chunks.push(copy);sampleCount+=frames;
-      if(sampleCount>16000*600*2)fail(new Error('El audio supera el límite de memoria previsto. Usa un clip más corto.'));
+      if(sampleCount>ctx.sampleRate*1800*2)fail(new Error('El audio supera el límite de memoria previsto. Usa un clip más corto.'));
      };
      video.onended=()=>{
       if(done)return;done=true;
       try{
-       const duration=video.duration;
-       const rate=ctx.sampleRate,total=Math.ceil(sampleCount*16000/rate),mono=new Float32Array(total);
-       let srcPos=0,dstPos=0;
-       for(const chunk of chunks){for(let i=0;i<chunk.length&&dstPos<total;i++){if(rate===16000)mono[dstPos++]=chunk[i];else{const target=Math.round((srcPos+i)*16000/rate);if(target>=0&&target<total)mono[target]=chunk[i]}}srcPos+=chunk.length}
+       const duration=video.duration,rate=ctx.sampleRate,total=Math.ceil(sampleCount*16000/rate),mono=new Float32Array(total);
+       let sourceIndex=0;
+       for(const chunk of chunks){for(let i=0;i<chunk.length;i++){const pos=(sourceIndex+i)*16000/rate,lo=Math.floor(pos),hi=Math.min(total-1,lo+1),frac=pos-lo;if(lo<total)mono[lo]+=chunk[i]*(1-frac);if(hi<total&&hi!==lo)mono[hi]+=chunk[i]*frac;}sourceIndex+=chunk.length}
        if(!total||!mono.some(v=>Math.abs(v)>0.00001))throw new Error('No se detectó audio. Comprueba que el vídeo tenga sonido.');
        cleanup();resolve({audio:mono,duration,sampleRate:16000});
       }catch(e){cleanup();reject(e)}
      };
-     say('Reproduciendo el vídeo en segundo plano y capturando su audio… no cierres la pestaña.');
+     say('Paso 1/3: capturando audio en tiempo real. Mantén FileX abierto y la pantalla activa…');
      await video.play();
     }catch(e){fail(e)}
    };
    document.body.appendChild(video);video.src=url;video.load();
   });
  }
+ cancelBtn.addEventListener('click',()=>{
+  if(cancelCapture)cancelCapture();
+  if(activeWorker){activeWorker.terminate();activeWorker=null}
+  btn.disabled=false;cancelBtn.hidden=true;say('Transcripción cancelada.');
+ });
  btn.addEventListener('click',async()=>{
   const file=videoInput.files&&videoInput.files[0];
   if(!file){say('Primero selecciona el vídeo que quieres transcribir.');return}
   if(file.size>250*1024*1024){say('El vídeo supera 250 MB. Prueba con un clip más corto o más pequeño.');return}
-  btn.disabled=true;
+  btn.disabled=true;cancelBtn.hidden=false;
   try{
-   say('Paso 1/3: preparando la captura de audio del vídeo…');
+   say('Paso 1/3: preparando la captura de audio…');
    const captured=await captureVideoAudio(file);
-   say('Paso 2/3: cargando el modelo de reconocimiento de voz…');
-   const model=await getModel();
-   say('Paso 3/3: reconociendo el habla. La velocidad depende de tu dispositivo…');
-   const result=await model(captured.audio,{sampling_rate:captured.sampleRate,return_timestamps:'chunk',chunk_length_s:30,stride_length_s:5});
-   const chunks=(result.chunks||[]).filter(c=>c.text&&c.text.trim());
-   let blocks=[];
-   if(chunks.length){
-    blocks=chunks.map((c,i)=>{const ts=c.timestamp||[i*3,(i+1)*3];let start=Number.isFinite(ts[0])?ts[0]:i*3,end=Number.isFinite(ts[1])?ts[1]:start+3;if(end<=start)end=start+2;return (i+1)+'\n'+fmt(start)+' --> '+fmt(end)+'\n'+c.text.trim()});
-   }else if(result.text&&result.text.trim()){
-    const words=result.text.trim().split(/\s+/),duration=captured.duration,per=Math.max(1,duration/Math.ceil(words.length/7));
-    for(let i=0;i<words.length;i+=7)blocks.push((blocks.length+1)+'\n'+fmt(i/7*per)+' --> '+fmt(Math.min(duration,(i/7+1)*per))+'\n'+words.slice(i,i+7).join(' '));
-   }
+   say('Paso 2/3: cargando Whisper en un proceso separado…');
+   const worker=new Worker(new URL('./transcribe-worker.js',import.meta.url),{type:'module'});activeWorker=worker;
+   const result=await new Promise((resolve,reject)=>{
+    worker.onmessage=e=>{
+     const m=e.data||{};
+     if(m.type==='progress'&&m.progress){const p=m.progress;if(p.status==='progress'&&p.total)say('Descargando modelo de voz: '+Math.round(p.loaded/p.total*100)+'%');else if(p.status==='download')say('Descargando modelo de voz…')}
+     else if(m.type==='status')say(m.message||'Procesando audio…');
+     else if(m.type==='result')resolve(m.result);
+     else if(m.type==='error')reject(new Error(m.message||'Error en el modelo de voz.'));
+    };
+    worker.onerror=e=>reject(new Error(e.message||'Falló el Worker de transcripción.'));
+    say('Paso 3/3: reconociendo el habla en segundo plano…');
+    worker.postMessage({type:'transcribe',audio:captured.audio,sampleRate:captured.sampleRate},[captured.audio.buffer]);
+   });
+   worker.terminate();activeWorker=null;
+   const chunks=(result.chunks||[]).filter(c=>c.text&&c.text.trim());let blocks=[];
+   if(chunks.length){blocks=chunks.map((c,i)=>{const ts=c.timestamp||[i*3,(i+1)*3];let start=Number.isFinite(ts[0])?ts[0]:i*3,end=Number.isFinite(ts[1])?ts[1]:start+3;if(end<=start)end=start+2;return (i+1)+'\n'+fmt(start)+' --> '+fmt(end)+'\n'+c.text.trim()})}
+   else if(result.text&&result.text.trim()){const words=result.text.trim().split(/\s+/),duration=captured.duration,per=Math.max(1,duration/Math.ceil(words.length/7));for(let i=0;i<words.length;i+=7)blocks.push((blocks.length+1)+'\n'+fmt(i/7*per)+' --> '+fmt(Math.min(duration,(i/7+1)*per))+'\n'+words.slice(i,i+7).join(' '))}
    if(!blocks.length)throw new Error('No se detectó voz clara. Prueba con un audio más nítido.');
-   srtText.value=blocks.join('\n\n')+'\n';
-   say('¡Listo! Se generaron '+blocks.length+' segmentos. Revisa el texto y los tiempos; la IA puede equivocarse.');
-   if(preview)preview.click();
-  }catch(e){
-   say('No se pudo transcribir: '+(e&&e.message?e.message:'error desconocido')+'. Comprueba que el vídeo tenga audio y usa Chrome/Edge actualizado.');
-  }finally{btn.disabled=false}
+   srtText.value=blocks.join('\n\n')+'\n';say('¡Listo! Se generaron '+blocks.length+' segmentos. Revisa el texto y los tiempos; la IA puede equivocarse.');if(preview)preview.click();
+  }catch(e){if(activeWorker){activeWorker.terminate();activeWorker=null}say('No se pudo transcribir: '+(e&&e.message?e.message:'error desconocido')+'. Mantén la pestaña abierta y usa Chrome/Edge actualizado.')}
+  finally{btn.disabled=false;cancelBtn.hidden=true;activeWorker=null}
  });
 })();
 </script>
