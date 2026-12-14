@@ -102,6 +102,11 @@
    <label for="subtitleSrt">Importar subtítulos .SRT (opcional)</label><input id="subtitleSrt" type="file" accept=".srt,text/plain">
    <label for="subtitleText">Contenido SRT editable</label><textarea id="subtitleText" spellcheck="false" placeholder="1&#10;00:00:01,000 --> 00:00:03,000&#10;¡Hola, gente! Bienvenidos al video&#10;&#10;2&#10;00:00:03,000 --> 00:00:05,000&#10;Hoy vamos a jugar Roblox"></textarea>
    <div class="subtitle-actions"><button class="tool primary" id="subtitleAutoTranscribe" type="button">🧠 Generar subtítulos automáticamente</button><button class="tool" id="subtitleLoadSrt" type="button">📄 Cargar SRT</button><button class="tool" id="subtitlePreview" type="button">🔄 Actualizar vista previa</button></div><div class="subtitle-status" id="subtitleAIStatus" role="status" aria-live="polite">La transcripción automática es experimental y puede tardar. No se sube el video a un servidor de FileX.</div>
+   <div id="subtitleTranscribeProgress" class="filex-progress-wrap" style="display:block;margin:12px 0;padding:12px;border:1px solid #29476c;border-radius:12px;background:rgba(8,25,48,.72);color:inherit">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px"><strong class="filex-progress-label">Progreso de transcripción</strong><span class="filex-progress-percent">0%</span></div>
+    <div style="height:10px;border-radius:99px;background:#26364b;overflow:hidden"><div class="filex-progress-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#2786ff,#54d7ff);transition:width .18s ease"></div></div>
+    <div class="filex-progress-detail" style="font-size:.85em;opacity:.8;margin-top:7px">Listo. Al pulsar «Generar subtítulos automáticamente», verás el avance aquí.</div>
+   </div>
    <p class="subtitle-status">Formato compatible: SRT estándar con marcas de tiempo. Revisa los tiempos y el texto antes de exportar.</p>
   </div>
   <div class="subtitle-card">
@@ -113,6 +118,11 @@
    <div class="subtitle-canvas-wrap"><canvas id="subtitleCanvas" width="1280" height="720" aria-label="Vista previa de subtítulos sobre fondo verde"></canvas></div>
    <div class="subtitle-actions"><button class="tool primary" id="subtitleExport" type="button">🎥 Renderizar y descargar WebM</button></div>
    <p class="subtitle-status" id="subtitleStatus" role="status" aria-live="polite">Carga un video y revisa los subtítulos para empezar.</p>
+   <div id="subtitleExportProgress" class="filex-progress-wrap" style="display:block;margin:12px 0;padding:12px;border:1px solid #29476c;border-radius:12px;background:rgba(8,25,48,.72);color:inherit">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px"><strong class="filex-progress-label">Progreso de exportación</strong><span class="filex-progress-percent">0%</span></div>
+    <div style="height:10px;border-radius:99px;background:#26364b;overflow:hidden"><div class="filex-progress-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#2786ff,#54d7ff);transition:width .18s ease"></div></div>
+    <div class="filex-progress-detail" style="font-size:.85em;opacity:.8;margin-top:7px">Listo. Al pulsar «Renderizar y descargar WebM», verás el avance aquí.</div>
+   </div>
   </div>
  </div>
  <p class="creator-disclaimer">La transcripción automática usa un modelo de voz descargado desde un CDN y ejecutado localmente en el navegador; la primera descarga puede ser grande y requiere conexión. La precisión e idioma dependen del audio y del modelo. No analiza visualmente las escenas. *El modo palabra a palabra resalta la frase de forma aproximada, no usa alineación fonética. La exportación depende del navegador y genera WebM, no MP4.</p>
@@ -411,7 +421,7 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
  if(video){video.addEventListener('play',()=>{stopLoop();loop()});video.addEventListener('pause',()=>{stopLoop();draw(video.currentTime)});video.addEventListener('seeked',()=>draw(video.currentTime))}
  ['subtitleStyle','subtitleColor','subtitleSize','subtitleOutline'].forEach(id=>byId(id).addEventListener('change',()=>draw(video?video.currentTime:0)));
  draw(0);
- const exportProgress=makeProgress('subtitleExportProgress','Progreso de exportación','subtitleStatus','Esperando a exportar…');exportProgress.hidden=true;
+ const exportProgress=makeProgress('subtitleExportProgress','Progreso de exportación','subtitleStatus','Esperando a exportar…');
  byId('subtitleExport').addEventListener('click',async()=>{
   entries=parseSrt(textInput.value);
   if(!video||!video.src){setStatus('Primero selecciona un video.');return}
@@ -524,7 +534,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
  const makeProgress=(id,label,after,initial='')=>{let wrap=document.getElementById(id);if(wrap)return wrap;wrap=document.createElement('div');wrap.id=id;wrap.className='filex-progress-wrap';wrap.style.cssText='margin:12px 0;padding:12px;border:1px solid #29476c;border-radius:12px;background:rgba(8,25,48,.72);color:inherit';wrap.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px"><strong class="filex-progress-label">'+label+'</strong><span class="filex-progress-percent">0%</span></div><div style="height:10px;border-radius:99px;background:#26364b;overflow:hidden"><div class="filex-progress-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#2786ff,#54d7ff);transition:width .18s ease"></div></div><div class="filex-progress-detail" style="font-size:.85em;opacity:.8;margin-top:7px">'+initial+'</div>';const anchor=document.getElementById(after);if(anchor)anchor.insertAdjacentElement('afterend',wrap);return wrap};
  const setProgress=(wrap,pct,detail,indeterminate=false)=>{if(!wrap)return;wrap.hidden=false;const p=Number.isFinite(pct)?Math.max(0,Math.min(100,pct)):0;wrap.querySelector('.filex-progress-fill').style.width=p+'%';wrap.querySelector('.filex-progress-percent').textContent=indeterminate?'…':Math.round(p)+'%';wrap.querySelector('.filex-progress-fill').style.background=indeterminate?'linear-gradient(90deg,#2786ff 0%,#54d7ff 50%,#2786ff 100%)':'linear-gradient(90deg,#2786ff,#54d7ff)';wrap.querySelector('.filex-progress-detail').textContent=detail||''};
  const hideProgress=wrap=>{if(wrap)wrap.hidden=true};
- const transcribeProgress=makeProgress('subtitleTranscribeProgress','Progreso de transcripción','subtitleAIStatus','Esperando a iniciar…');transcribeProgress.hidden=true;
+ const transcribeProgress=makeProgress('subtitleTranscribeProgress','Progreso de transcripción','subtitleAIStatus','Esperando a iniciar…');
  let srtDownload=document.getElementById('subtitleDownloadSrt');if(!srtDownload){srtDownload=document.createElement('button');srtDownload.id='subtitleDownloadSrt';srtDownload.type='button';srtDownload.className='tool';srtDownload.textContent='⬇️ Descargar subtítulos SRT';srtDownload.addEventListener('click',()=>{const text=srtText.value.trim();if(!text){say('Primero genera o escribe los subtítulos.');return}const blob=new Blob([text+'\n'],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='filex-subtitulos.srt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say('Archivo SRT preparado. Si no se descargó, revisa las descargas del navegador.')});const actions=btn.parentElement;if(actions)actions.appendChild(srtDownload)}
  let activeWorker=null,cancelCapture=null,cancelReject=null,progressTimer=null;
  const say=t=>{status.textContent=t};
