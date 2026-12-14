@@ -12,7 +12,7 @@ Esta versión está en la carpeta `chessclau-analysis/` del repositorio ChessCla
 
 ## Dependencias y licencias
 - `chess.js` 0.13.4, licencia BSD-2-Clause: https://github.com/jhlywa/chess.js
-- Stockfish 16.0.0, licencia GPL-3.0: https://github.com/official-stockfish/Stockfish
+- Stockfish.js 10.0.2 (compilación WebAssembly), licencia GPL-3.0: https://github.com/niklasf/stockfish.js
 - Esta versión usa CDN para descargar dependencias y requiere conexión a Internet al abrir por primera vez.
 - Si distribuyes una copia de Stockfish, sus binarios o modificaciones, cumple la GPL-3.0, incluye los avisos y ofrece el código fuente correspondiente. Consulta la licencia oficial y los archivos de la versión exacta antes de redistribuir.
 - ChessClau Analysis es un proyecto independiente y no está afiliado a Chess.com.
