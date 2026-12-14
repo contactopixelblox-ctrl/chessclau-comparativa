@@ -53,7 +53,7 @@
   <h1>FILE <span>X</span></h1>
   <p>Tu espacio para convertir, comprimir y transformar archivos. Herramientas rápidas, gratis y con un diseño pensado para ti.</p>
   <button class="welcome-start" id="filexStart" type="button">▶ Iniciar</button>
-  <small class="welcome-version">FILEX v2.0 · SMART EDITION</small>
+  <small class="welcome-version">FILEX v2.1 · SMART EDITION</small>
   <button class="welcome-check-update" id="filexCheckUpdate" type="button">🔄 Buscar actualizaciones</button>
   <p id="filexUpdateStatus" class="filex-update-status" role="status" aria-live="polite"></p>
  </div>
@@ -411,6 +411,7 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
  if(video){video.addEventListener('play',()=>{stopLoop();loop()});video.addEventListener('pause',()=>{stopLoop();draw(video.currentTime)});video.addEventListener('seeked',()=>draw(video.currentTime))}
  ['subtitleStyle','subtitleColor','subtitleSize','subtitleOutline'].forEach(id=>byId(id).addEventListener('change',()=>draw(video?video.currentTime:0)));
  draw(0);
+ const exportProgress=makeProgress('subtitleExportProgress','Progreso de exportación','subtitleStatus','Esperando a exportar…');exportProgress.hidden=true;
  byId('subtitleExport').addEventListener('click',async()=>{
   entries=parseSrt(textInput.value);
   if(!video||!video.src){setStatus('Primero selecciona un video.');return}
@@ -418,6 +419,7 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
   if(!canvas.captureStream||!window.MediaRecorder){setStatus('Tu navegador no admite exportación directa. Prueba con Chrome o Edge actualizado en una PC.');return}
   if(video.duration>900){setStatus('Por seguridad, esta versión limita la exportación a videos de 15 minutos.');return}
   try{
+   exportProgress.hidden=false;setProgress(exportProgress,2,'Preparando vídeo y grabador…');
    const oldTime=video.currentTime;video.pause();video.currentTime=0;await new Promise((resolve,reject)=>{if(video.readyState>=2)resolve();else{const timer=setTimeout(()=>reject(new Error('El vídeo tardó demasiado en prepararse.')),15000);video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve()},{once:true});video.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('No se pudo preparar el vídeo para exportarlo.'))},{once:true})}});
    const canvasStream=canvas.captureStream(30);let tracks=[...canvasStream.getVideoTracks()];
    if(video.captureStream){const audioStream=video.captureStream();tracks=tracks.concat(audioStream.getAudioTracks())}
@@ -425,17 +427,17 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
    if(!mime)throw new Error('No se encontró un formato WebM compatible en este navegador.');
    chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
    recorder.onerror=()=>setStatus('Hubo un error durante la grabación. Prueba con un video más corto.');
-   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime});stream.getTracks().forEach(t=>t.stop());video.pause();video.currentTime=Math.min(oldTime,video.duration||oldTime);draw(video.currentTime);if(!blob.size){setStatus('La exportación quedó vacía. Prueba un clip más corto o usa Chrome actualizado.');return}const url=URL.createObjectURL(blob);let dl=document.getElementById('subtitleDownloadResult');if(!dl){dl=document.createElement('a');dl.id='subtitleDownloadResult';dl.className='tool primary';dl.style.display='inline-block';dl.style.marginTop='10px';dl.textContent='⬇️ Descargar vídeo subtitulado (.webm)';byId('subtitleExport').insertAdjacentElement('afterend',dl)}if(dl.dataset.url)URL.revokeObjectURL(dl.dataset.url);dl.href=url;dl.dataset.url=url;dl.download='filex-subtitulos-croma.webm';dl.hidden=false;try{const a=document.createElement('a');a.href=url;a.download=dl.download;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(_){}setStatus('Renderizado listo ('+(blob.size/1024/1024).toFixed(1)+' MB). Si no se descargó automáticamente, pulsa “Descargar vídeo subtitulado”.')};
-   video.currentTime=0;await video.play();recorder.start(250);setStatus('Renderizando en tiempo real… mantén FileX abierto y no cambies de pestaña. El video se reproducirá durante la exportación.');
-   const renderFrame=()=>{draw(video.currentTime);if(recorder&&recorder.state==='recording'&&!video.ended)requestAnimationFrame(renderFrame);else if(recorder&&recorder.state==='recording'){recorder.stop();video.pause()}};
+   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime});stream.getTracks().forEach(t=>t.stop());video.pause();video.currentTime=Math.min(oldTime,video.duration||oldTime);draw(video.currentTime);if(!blob.size){setStatus('La exportación quedó vacía. Prueba un clip más corto o usa Chrome actualizado.');return}const url=URL.createObjectURL(blob);let dl=document.getElementById('subtitleDownloadResult');if(!dl){dl=document.createElement('a');dl.id='subtitleDownloadResult';dl.className='tool primary';dl.style.display='inline-block';dl.style.marginTop='10px';dl.textContent='⬇️ Descargar vídeo subtitulado (.webm)';byId('subtitleExport').insertAdjacentElement('afterend',dl)}if(dl.dataset.url)URL.revokeObjectURL(dl.dataset.url);dl.href=url;dl.dataset.url=url;dl.download='filex-subtitulos-croma.webm';dl.hidden=false;try{const a=document.createElement('a');a.href=url;a.download=dl.download;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(_){}setProgress(exportProgress,100,'Listo: '+(blob.size/1024/1024).toFixed(1)+' MB. Pulsa el enlace de descarga si no comenzó automáticamente.');setStatus('Renderizado listo ('+(blob.size/1024/1024).toFixed(1)+' MB). Si no se descargó automáticamente, pulsa “Descargar vídeo subtitulado”.')};
+   video.currentTime=0;await video.play();recorder.start(250);setProgress(exportProgress,3,'Renderizando en tiempo real: 0%');setStatus('Renderizando en tiempo real… mantén FileX abierto y no cambies de pestaña. El video se reproducirá durante la exportación.');
+   const renderFrame=()=>{draw(video.currentTime);const pct=video.duration?Math.min(99,video.currentTime/video.duration*97+3):3;setProgress(exportProgress,pct,'Renderizando: '+Math.round(video.duration?video.currentTime/video.duration*100:0)+'% · '+fmtPreviewTime(video.currentTime)+' / '+fmtPreviewTime(video.duration));if(recorder&&recorder.state==='recording'&&!video.ended)requestAnimationFrame(renderFrame);else if(recorder&&recorder.state==='recording'){recorder.stop();video.pause()}};
    renderFrame();video.onended=()=>{if(recorder&&recorder.state==='recording')recorder.stop();video.pause()};
-  }catch(err){if(recorder&&recorder.state==='recording')recorder.stop();setStatus('No se pudo exportar: '+(err.message||'error del navegador')+'. Prueba Chrome/Edge y un video más pequeño.')}
+  }catch(err){if(recorder&&recorder.state==='recording')recorder.stop();setProgress(exportProgress,0,'Error: '+(err.message||'error del navegador'));setStatus('No se pudo exportar: '+(err.message||'error del navegador')+'. Prueba Chrome/Edge y un video más pequeño.')}
  });
 })();
 
 const welcome=$('filexWelcome');
-const FILEX_VERSION='2.0';
-const FILEX_VERSION_LABEL='FILEX v2.0 · SMART EDITION';
+const FILEX_VERSION='2.1';
+const FILEX_VERSION_LABEL='FILEX v2.1 · SMART EDITION';
 const updateStatus=$('filexUpdateStatus');
 let latestVersion='';
 function compareVersion(a,b){const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1}return 0}
@@ -470,8 +472,12 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
  const $=id=>document.getElementById(id);
  const btn=$('subtitleAutoTranscribe'),videoInput=$('subtitleVideo'),srtText=$('subtitleText'),status=$('subtitleAIStatus'),preview=$('subtitlePreview');
  if(!btn||!videoInput||!srtText||!status)return;
+ const makeProgress=(id,label,after,initial='')=>{let wrap=document.getElementById(id);if(wrap)return wrap;wrap=document.createElement('div');wrap.id=id;wrap.className='filex-progress-wrap';wrap.style.cssText='margin:12px 0;padding:12px;border:1px solid #29476c;border-radius:12px;background:rgba(8,25,48,.72);color:inherit';wrap.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px"><strong class="filex-progress-label">'+label+'</strong><span class="filex-progress-percent">0%</span></div><div style="height:10px;border-radius:99px;background:#26364b;overflow:hidden"><div class="filex-progress-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#2786ff,#54d7ff);transition:width .18s ease"></div></div><div class="filex-progress-detail" style="font-size:.85em;opacity:.8;margin-top:7px">'+initial+'</div>';const anchor=document.getElementById(after);if(anchor)anchor.insertAdjacentElement('afterend',wrap);return wrap};
+ const setProgress=(wrap,pct,detail,indeterminate=false)=>{if(!wrap)return;wrap.hidden=false;const p=Number.isFinite(pct)?Math.max(0,Math.min(100,pct)):0;wrap.querySelector('.filex-progress-fill').style.width=p+'%';wrap.querySelector('.filex-progress-percent').textContent=indeterminate?'…':Math.round(p)+'%';wrap.querySelector('.filex-progress-fill').style.background=indeterminate?'linear-gradient(90deg,#2786ff 0%,#54d7ff 50%,#2786ff 100%)':'linear-gradient(90deg,#2786ff,#54d7ff)';wrap.querySelector('.filex-progress-detail').textContent=detail||''};
+ const hideProgress=wrap=>{if(wrap)wrap.hidden=true};
+ const transcribeProgress=makeProgress('subtitleTranscribeProgress','Progreso de transcripción','subtitleAIStatus','Esperando a iniciar…');transcribeProgress.hidden=true;
  let srtDownload=document.getElementById('subtitleDownloadSrt');if(!srtDownload){srtDownload=document.createElement('button');srtDownload.id='subtitleDownloadSrt';srtDownload.type='button';srtDownload.className='tool';srtDownload.textContent='⬇️ Descargar subtítulos SRT';srtDownload.addEventListener('click',()=>{const text=srtText.value.trim();if(!text){say('Primero genera o escribe los subtítulos.');return}const blob=new Blob([text+'\n'],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='filex-subtitulos.srt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say('Archivo SRT preparado. Si no se descargó, revisa las descargas del navegador.')});const actions=btn.parentElement;if(actions)actions.appendChild(srtDownload)}
- let activeWorker=null,cancelCapture=null,cancelReject=null;
+ let activeWorker=null,cancelCapture=null,cancelReject=null,progressTimer=null;
  const say=t=>{status.textContent=t};
  const fmt=t=>{t=Math.max(0,t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=Math.floor(t%60),ms=Math.floor((t-Math.floor(t))*1000);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+','+String(ms).padStart(3,'0')};
  let cancelBtn=document.getElementById('subtitleCancelTranscribe');
@@ -481,7 +487,8 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
    const url=URL.createObjectURL(file),video=document.createElement('video');
    video.preload='auto';video.muted=false;video.volume=1;video.playsInline=true;video.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px';
    let ctx=null,source=null,processor=null,gain=null,chunks=[],sampleCount=0,done=false;
-   const cleanup=()=>{video.pause();video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url);if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});cancelCapture=null};
+   const cleanup=()=>{video.pause();video.removeEventListener('timeupdate',onCaptureProgress);video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url);if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});cancelCapture=null};
+   const onCaptureProgress=()=>{const pct=video.duration?video.currentTime/video.duration*35:0;setProgress(transcribeProgress,pct,'Capturando audio: '+fmt(video.currentTime)+' / '+fmt(video.duration)+' · mantén la pantalla activa');};
    const fail=e=>{if(done)return;done=true;cleanup();reject(e instanceof Error?e:new Error('No se pudo capturar el audio del vídeo.'))};
    cancelCapture=()=>fail(new Error('Transcripción cancelada.'));
    video.onerror=()=>fail(new Error('El navegador no pudo abrir el vídeo. Prueba un MP4/WebM compatible.'));
@@ -503,8 +510,8 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
       chunks.push(copy);sampleCount+=frames;
       if(sampleCount>ctx.sampleRate*600*2)fail(new Error('El audio supera el límite de memoria previsto. Usa un clip de hasta 10 minutos.'));
      };
-     video.onended=()=>{
-      if(done)return;done=true;
+     video.addEventListener('timeupdate',onCaptureProgress);video.onended=()=>{
+      if(done)return;done=true;setProgress(transcribeProgress,35,'Audio capturado. Preparando el reconocimiento…');
       try{
        const duration=video.duration,rate=ctx.sampleRate,total=Math.ceil(sampleCount*16000/rate),mono=new Float32Array(total);
        if(rate===16000){let offset=0;for(const chunk of chunks){mono.set(chunk.subarray(0,Math.max(0,total-offset)),offset);offset+=chunk.length;if(offset>=total)break}}
@@ -524,30 +531,30 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
   if(cancelCapture)cancelCapture();
   if(activeWorker){activeWorker.terminate();activeWorker=null}
   if(cancelReject){cancelReject(new Error('Transcripción cancelada.'));cancelReject=null}
-  btn.disabled=false;cancelBtn.hidden=true;say('Transcripción cancelada.');
+  btn.disabled=false;cancelBtn.hidden=true;setProgress(transcribeProgress,0,'Proceso cancelado por el usuario.');say('Transcripción cancelada.');
  });
  btn.addEventListener('click',async()=>{
   const file=videoInput.files&&videoInput.files[0];
   if(!file){say('Primero selecciona el vídeo que quieres transcribir.');return}
   if(file.size>250*1024*1024){say('El vídeo supera 250 MB. Prueba con un clip más corto o más pequeño.');return}
-  btn.disabled=true;cancelBtn.hidden=false;
+  btn.disabled=true;cancelBtn.hidden=false;transcribeProgress.hidden=false;setProgress(transcribeProgress,1,'Preparando vídeo y audio…');
   try{
    say('Paso 1/3: preparando la captura de audio…');
    const captured=await captureVideoAudio(file);
-   say('Paso 2/3: cargando Whisper en un proceso separado…');
+   setProgress(transcribeProgress,36,'Audio listo. Descargando/cargando el modelo de voz…');say('Paso 2/3: cargando Whisper en un proceso separado…');
    const worker=new Worker(new URL('./transcribe-worker.js',import.meta.url),{type:'module'});activeWorker=worker;
    const result=await new Promise((resolve,reject)=>{
     cancelReject=reject;
     worker.onmessage=e=>{
      const m=e.data||{};
-     if(m.type==='progress'&&m.progress){const p=m.progress;if(p.status==='progress'&&p.total)say('Descargando modelo de voz: '+Math.round(p.loaded/p.total*100)+'%');else if(p.status==='download')say('Descargando modelo de voz…')}
-     else if(m.type==='status')say(m.message||'Procesando audio…');
+     if(m.type==='progress'&&m.progress){const p=m.progress;if(p.status==='progress'&&p.total){const pct=36+Math.min(1,p.loaded/p.total)*29;setProgress(transcribeProgress,pct,'Descargando modelo: '+Math.round(p.loaded/p.total*100)+'%');say('Descargando modelo de voz: '+Math.round(p.loaded/p.total*100)+'%')}else if(p.status==='download'){setProgress(transcribeProgress,38,'Descargando archivos del modelo de voz…',true);say('Descargando modelo de voz…')}else{setProgress(transcribeProgress,38,'Preparando modelo de voz…',true)}}
+     else if(m.type==='status'){say(m.message||'Procesando audio…');if((m.message||'').includes('Reconociendo'))setProgress(transcribeProgress,70,'Modelo listo. Reconociendo voz; puede tardar según el dispositivo…',true);else setProgress(transcribeProgress,40,m.message||'Procesando…',true)}
      else if(m.type==='result'){cancelReject=null;resolve(m.result)}
      else if(m.type==='error'){cancelReject=null;reject(new Error(m.message||'Error en el modelo de voz.'))}
     };
     worker.onerror=e=>reject(new Error(e.message||'Falló el Worker de transcripción.'));
     say('Paso 3/3: reconociendo el habla en segundo plano…');
-    worker.postMessage({type:'transcribe',audio:captured.audio,sampleRate:captured.sampleRate},[captured.audio.buffer]);
+    worker.postMessage({type:'transcribe',audio:captured.audio,sampleRate:captured.sampleRate},[captured.audio.buffer]);setProgress(transcribeProgress,42,'Procesando el audio en segundo plano…',true);
    });
    worker.terminate();activeWorker=null;
    const chunks=(result.chunks||[]).filter(c=>c.text&&c.text.trim());let blocks=[];
@@ -555,7 +562,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
    else if(result.text&&result.text.trim()){const words=result.text.trim().split(/\s+/),duration=captured.duration,per=Math.max(1,duration/Math.ceil(words.length/7));for(let i=0;i<words.length;i+=7)blocks.push((blocks.length+1)+'\n'+fmt(i/7*per)+' --> '+fmt(Math.min(duration,(i/7+1)*per))+'\n'+words.slice(i,i+7).join(' '))}
    if(!blocks.length)throw new Error('No se detectó voz clara. Prueba con un audio más nítido.');
    srtText.value=blocks.join('\n\n')+'\n';say('¡Listo! Se generaron '+blocks.length+' segmentos. Revisa el texto y los tiempos; la IA puede equivocarse.');if(preview)preview.click();
-  }catch(e){if(activeWorker){activeWorker.terminate();activeWorker=null}say('No se pudo transcribir: '+(e&&e.message?e.message:'error desconocido')+'. Mantén la pestaña abierta y usa Chrome/Edge actualizado.')}
+  }catch(e){if(activeWorker){activeWorker.terminate();activeWorker=null}setProgress(transcribeProgress,0,'Error: '+(e&&e.message?e.message:'error desconocido'));say('No se pudo transcribir: '+(e&&e.message?e.message:'error desconocido')+'. Mantén la pestaña abierta y usa Chrome/Edge actualizado.')}
   finally{btn.disabled=false;cancelBtn.hidden=true;activeWorker=null;cancelReject=null}
  });
 })();
