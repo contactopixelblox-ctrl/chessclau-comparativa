@@ -45,6 +45,7 @@ jobs:
           cp -r claude-code/dist site/claude-code
           cp -r orbis site/orbis
           cp -r filex site/filex
+          cp -r chessclau-analysis site/chessclau-analysis
           cp portal/index.html site/index.html
 
       - uses: actions/configure-pages@v5
