@@ -430,25 +430,75 @@ $('rbCopyTitle').addEventListener('click',()=>rbCopy('rbTitleOutput'));$('rbCopy
  draw(0);
  const exportProgress=makeProgress('subtitleExportProgress','Progreso de exportación','subtitleStatus','Esperando a exportar…');
  byId('subtitleExport').addEventListener('click',async()=>{
+  const exportBtn=byId('subtitleExport');
+  if(exportBtn.disabled)return;
   entries=parseSrt(textInput.value);
-  if(!video||!video.src){setStatus('Primero selecciona un video.');return}
-  if(!entries.length){setStatus('Importa o escribe subtítulos SRT válidos antes de exportar.');return}
-  if(!canvas.captureStream||!window.MediaRecorder){setStatus('Tu navegador no admite exportación directa. Prueba con Chrome o Edge actualizado en una PC.');return}
-  if(video.duration>900){setStatus('Por seguridad, esta versión limita la exportación a videos de 15 minutos.');return}
+  if(!video||!video.src){setStatus('Primero selecciona un vídeo.');return}
+  if(!entries.length){setStatus('No hay subtítulos SRT válidos. Pulsa «Cargar SRT» o corrige los tiempos.');return}
+  if(!canvas.captureStream||!window.MediaRecorder){setStatus('Este navegador no permite renderizar WebM. Prueba Chrome actualizado.');return}
+  if(!Number.isFinite(video.duration)||video.duration<=0){setStatus('Espera a que el vídeo termine de cargar y vuelve a intentarlo.');return}
+  if(video.duration>900){setStatus('El límite de exportación es 15 minutos. Recorta el vídeo y prueba otra vez.');return}
+  let stream=null,finished=false,frameId=0,timeoutId=0;
+  const oldTime=video.currentTime,oldMuted=video.muted;
+  exportBtn.disabled=true;
   try{
-   exportProgress.hidden=false;setProgress(exportProgress,2,'Preparando vídeo y grabador…');
-   const oldTime=video.currentTime;video.pause();video.currentTime=0;await new Promise((resolve,reject)=>{if(video.readyState>=2)resolve();else{const timer=setTimeout(()=>reject(new Error('El vídeo tardó demasiado en prepararse.')),15000);video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve()},{once:true});video.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('No se pudo preparar el vídeo para exportarlo.'))},{once:true})}});
-   const canvasStream=canvas.captureStream(30);let tracks=[...canvasStream.getVideoTracks()];
-   if(video.captureStream){const audioStream=video.captureStream();tracks=tracks.concat(audioStream.getAudioTracks())}
-   const stream=new MediaStream(tracks);const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-   if(!mime)throw new Error('No se encontró un formato WebM compatible en este navegador.');
-   chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-   recorder.onerror=()=>setStatus('Hubo un error durante la grabación. Prueba con un video más corto.');
-   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime});stream.getTracks().forEach(t=>t.stop());video.pause();video.currentTime=Math.min(oldTime,video.duration||oldTime);draw(video.currentTime);if(!blob.size){setStatus('La exportación quedó vacía. Prueba un clip más corto o usa Chrome actualizado.');return}const url=URL.createObjectURL(blob);let dl=document.getElementById('subtitleDownloadResult');if(!dl){dl=document.createElement('a');dl.id='subtitleDownloadResult';dl.className='tool primary';dl.style.display='inline-block';dl.style.marginTop='10px';dl.textContent='⬇️ Descargar vídeo subtitulado (.webm)';byId('subtitleExport').insertAdjacentElement('afterend',dl)}if(dl.dataset.url)URL.revokeObjectURL(dl.dataset.url);dl.href=url;dl.dataset.url=url;dl.download='filex-subtitulos-croma.webm';dl.hidden=false;try{const a=document.createElement('a');a.href=url;a.download=dl.download;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(_){}setProgress(exportProgress,100,'Listo: '+(blob.size/1024/1024).toFixed(1)+' MB. Pulsa el enlace de descarga si no comenzó automáticamente.');setStatus('Renderizado listo ('+(blob.size/1024/1024).toFixed(1)+' MB). Si no se descargó automáticamente, pulsa “Descargar vídeo subtitulado”.')};
-   video.currentTime=0;await video.play();recorder.start(250);setProgress(exportProgress,3,'Renderizando en tiempo real: 0%');setStatus('Renderizando en tiempo real… mantén FileX abierto y no cambies de pestaña. El video se reproducirá durante la exportación.');
-   const renderFrame=()=>{draw(video.currentTime);const pct=video.duration?Math.min(99,video.currentTime/video.duration*97+3):3;setProgress(exportProgress,pct,'Renderizando: '+Math.round(video.duration?video.currentTime/video.duration*100:0)+'% · '+fmtPreviewTime(video.currentTime)+' / '+fmtPreviewTime(video.duration));if(recorder&&recorder.state==='recording'&&!video.ended)requestAnimationFrame(renderFrame);else if(recorder&&recorder.state==='recording'){recorder.stop();video.pause()}};
-   renderFrame();video.onended=()=>{if(recorder&&recorder.state==='recording')recorder.stop();video.pause()};
-  }catch(err){if(recorder&&recorder.state==='recording')recorder.stop();setProgress(exportProgress,0,'Error: '+(err.message||'error del navegador'));setStatus('No se pudo exportar: '+(err.message||'error del navegador')+'. Prueba Chrome/Edge y un video más pequeño.')}
+   exportProgress.hidden=false;setProgress(exportProgress,1,'Preparando vídeo…');
+   video.pause();
+   if(video.readyState<2)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('El vídeo no cargó a tiempo.')),20000);video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve()},{once:true});video.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('No se pudo leer el vídeo.'))},{once:true})});
+   if(Math.abs(video.currentTime)>0.05){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('No se pudo volver al inicio del vídeo.')),8000);video.addEventListener('seeked',()=>{clearTimeout(timer);resolve()},{once:true});video.currentTime=0})}
+   draw(0);
+   const canvasStream=canvas.captureStream(30);
+   const tracks=[...canvasStream.getVideoTracks()];
+   if(!tracks.length)throw new Error('El navegador no creó la pista de vídeo. Actualiza Chrome y vuelve a probar.');
+   let audioTracks=[];
+   try{if(typeof video.captureStream==='function'){const audioStream=video.captureStream();audioTracks=audioStream.getAudioTracks()}}catch(_){}
+   stream=new MediaStream([...tracks,...audioTracks]);
+   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+   if(!mime)throw new Error('Este navegador no admite un formato WebM compatible.');
+   chunks=[];
+   const localRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3500000});
+   recorder=localRecorder;
+   const blobPromise=new Promise((resolve,reject)=>{
+    localRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    localRecorder.onerror=()=>reject(new Error('El navegador detuvo la grabación. Prueba un vídeo más corto.'));
+    localRecorder.onstop=()=>{if(finished)return;finished=true;clearTimeout(timeoutId);if(frameId)cancelAnimationFrame(frameId);resolve(new Blob(chunks,{type:mime}))};
+    timeoutId=setTimeout(()=>{if(localRecorder.state==='recording')localRecorder.stop();reject(new Error('La exportación superó el tiempo permitido. Mantén FileX en primer plano e inténtalo con un clip más corto.'))},Math.max(60000,video.duration*2500));
+   });
+   localRecorder.start(1000);
+   setProgress(exportProgress,3,'Grabación iniciada. Reproduciendo el vídeo en tiempo real…');
+   setStatus('Renderizando… no cambies de pestaña ni bloquees la pantalla. La exportación tarda aproximadamente lo mismo que dura el vídeo.');
+   const renderFrame=()=>{
+    draw(video.currentTime);
+    const pct=video.duration?Math.min(98,3+video.currentTime/video.duration*95):3;
+    setProgress(exportProgress,pct,'Renderizando '+Math.round(video.currentTime/video.duration*100)+'% · '+fmtPreviewTime(video.currentTime)+' / '+fmtPreviewTime(video.duration));
+    if(!video.ended&&localRecorder.state==='recording')frameId=requestAnimationFrame(renderFrame);
+   };
+   frameId=requestAnimationFrame(renderFrame);
+   video.onended=()=>{draw(video.duration);if(localRecorder.state==='recording')localRecorder.stop()};
+   await video.play();
+   const blob=await blobPromise;
+   stream.getTracks().forEach(t=>t.stop());stream=null;
+   video.pause();video.onended=null;video.muted=oldMuted;
+   try{video.currentTime=Math.min(oldTime,video.duration||oldTime)}catch(_){}
+   draw(video.currentTime);
+   if(!blob.size)throw new Error('El archivo generado está vacío. Prueba con Chrome y un clip más corto.');
+   const url=URL.createObjectURL(blob);
+   let dl=document.getElementById('subtitleDownloadResult');
+   if(!dl){dl=document.createElement('a');dl.id='subtitleDownloadResult';dl.className='tool primary';dl.style.display='inline-block';dl.style.marginTop='10px';byId('subtitleExport').insertAdjacentElement('afterend',dl)}
+   if(dl.dataset.url)URL.revokeObjectURL(dl.dataset.url);
+   dl.href=url;dl.dataset.url=url;dl.download='filex-subtitulos-croma.webm';dl.hidden=false;dl.textContent='⬇️ Descargar vídeo subtitulado (.webm)';
+   setProgress(exportProgress,100,'Renderizado completado: '+(blob.size/1024/1024).toFixed(1)+' MB. Pulsa el botón de descarga.');
+   setStatus('Renderizado completado. Si la descarga no comenzó automáticamente, pulsa «Descargar vídeo subtitulado».');
+   try{dl.click()}catch(_){}
+  }catch(err){
+   if(recorder&&recorder.state==='recording'){try{recorder.stop()}catch(_){}}
+   if(stream)stream.getTracks().forEach(t=>t.stop());
+   if(frameId)cancelAnimationFrame(frameId);clearTimeout(timeoutId);
+   video.pause();video.onended=null;video.muted=oldMuted;
+   try{video.currentTime=Math.min(oldTime,video.duration||oldTime)}catch(_){}
+   setProgress(exportProgress,0,'Error: '+(err&&err.message?err.message:'fallo de exportación'));
+   setStatus('No se pudo renderizar: '+(err&&err.message?err.message:'error desconocido')+'. Prueba un MP4 H.264 de pocos segundos en Chrome.');
+  }finally{exportBtn.disabled=false}
  });
 })();
 
