@@ -513,11 +513,12 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
      video.onended=()=>{
       if(done)return;done=true;
       try{
+       const duration=video.duration;
        const rate=ctx.sampleRate,total=Math.ceil(sampleCount*16000/rate),mono=new Float32Array(total);
        let srcPos=0,dstPos=0;
        for(const chunk of chunks){for(let i=0;i<chunk.length&&dstPos<total;i++){if(rate===16000)mono[dstPos++]=chunk[i];else{const target=Math.round((srcPos+i)*16000/rate);if(target>=0&&target<total)mono[target]=chunk[i]}}srcPos+=chunk.length}
        if(!total||!mono.some(v=>Math.abs(v)>0.00001))throw new Error('No se detectó audio. Comprueba que el vídeo tenga sonido.');
-       cleanup();resolve({audio:mono,duration:video.duration,sampleRate:16000});
+       cleanup();resolve({audio:mono,duration,sampleRate:16000});
       }catch(e){cleanup();reject(e)}
      };
      say('Reproduciendo el vídeo en segundo plano y capturando su audio… no cierres la pestaña.');
