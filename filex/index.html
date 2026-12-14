@@ -500,6 +500,22 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.classList.co
 
 })();});
 </script>
+<script>
+// Arranque independiente: el botón de entrada debe funcionar aunque falle otro módulo de FileX.
+(function(){
+ function enableFileXStart(){
+  const start=document.getElementById('filexStart');
+  const welcome=document.getElementById('filexWelcome');
+  if(!start||!welcome)return;
+  const enter=()=>{welcome.classList.add('dismissed');document.body.style.overflow='';};
+  start.addEventListener('click',enter);
+  if(location.hash)enter();
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')enter();});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enableFileXStart,{once:true});
+ else enableFileXStart();
+})();
+</script>
 <script type="module">
 (async()=>{
  const $=id=>document.getElementById(id);
