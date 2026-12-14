@@ -203,7 +203,7 @@ async function runAnalysis(){
      const post=await analyzePosition(after.fen(),depth);
      const mover=before.turn(),evalBefore=pre.score,evalAfter=-post.score;
      const loss=Math.max(0,evalBefore-evalAfter),info=labelFor(loss,mv,best);
-     analysis[i+1]={...info,loss,score:post.score,bestMove:best,bestSan,pv:pre.pv,depth};
+     analysis[i+1]={...info,loss,score:after.turn()==='w'?post.score:-post.score,bestMove:best,bestSan,pv:pre.pv,depth};
      if(mover==='w')whiteLoss.push(loss);else blackLoss.push(loss);if(loss>=.8)mistakes++;
      completed=i+1;
      const pct=Math.round(completed/total*100);
