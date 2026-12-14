@@ -1,23 +1,23 @@
-/* Stockfish.js 10.0.2 WebAssembly worker bootstrap.
- * Engine package: https://www.jsdelivr.com/package/npm/stockfish.js
- * Engine code is GPL-3.0; see chessclau-analysis/README.md.
+/* Stockfish 10.0.2 classic JavaScript engine.
+ * The classic build avoids a separate WebAssembly download, which can fail
+ * on mobile networks or embedded browsers. The engine runs inside this worker.
+ * Stockfish is GPL-3.0; see the upstream package/license.
  */
-self.Module = self.Module || {};
-var engineBase = 'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/';
-self.Module.locateFile = function (path) {
-  return engineBase + path;
-};
-try {
-  importScripts(engineBase + 'stockfish.wasm.js');
-} catch (primaryError) {
-  engineBase = 'https://unpkg.com/stockfish.js@10.0.2/';
-  self.Module.locateFile = function (path) {
-    return engineBase + path;
-  };
+const engineSources = [
+  'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js'
+];
+let sourceIndex = 0;
+function loadEngine() {
   try {
-    importScripts(engineBase + 'stockfish.wasm.js');
-  } catch (fallbackError) {
-    self.postMessage('error: Stockfish download failed from both CDNs. ' + String(fallbackError && fallbackError.message || fallbackError));
-    throw fallbackError;
+    importScripts(engineSources[sourceIndex]);
+  } catch (error) {
+    sourceIndex += 1;
+    if (sourceIndex < engineSources.length) {
+      loadEngine();
+    } else {
+      self.postMessage('error: Stockfish could not load from either CDN. Check connection or browser content blocking. ' + String(error && error.message || error));
+    }
   }
 }
+loadEngine();
