@@ -43,6 +43,15 @@
 .home-foot{font-size:12px;color:#7892ae;margin-top:16px}
 @media(max-width:560px){#homeScreen{padding:12px}.home-card{border-radius:22px;padding:24px 17px}.home-features{grid-template-columns:1fr;gap:8px}.home-feature{display:flex;align-items:center;gap:10px;text-align:left;padding:10px}.home-feature b{margin:0}.home-feature span{display:block}}
 @media(prefers-reduced-motion:no-preference){.home-card{animation:home-enter .55s cubic-bezier(.2,.8,.2,1) both}.home-logo{animation:home-glow 3s ease-in-out infinite}@keyframes home-enter{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes home-glow{0%,100%{box-shadow:0 10px 30px #2c80dc33}50%{box-shadow:0 10px 42px #2c80dc77}}}
+
+.progress-wrap{margin:12px 0 16px;padding:12px;border:1px solid #29435f;border-radius:13px;background:#081525}
+.progress-top{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:8px}
+.progress-track{height:10px;border-radius:99px;background:#1a2a3d;overflow:hidden;border:1px solid #2b4562}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#2585e8,#61c5ff);border-radius:99px;transition:width .18s ease}
+#progressDetail{margin:7px 0 0}
+.step-help{border:1px solid #2a4665;background:#0a192a;padding:11px 13px;border-radius:12px;margin-bottom:12px;color:#c7d8eb;font-size:13px}
+.step-help b{color:#fff}
+@media(prefers-reduced-motion:reduce){.progress-fill{transition:none}}
 </style>
 </head>
 <body>
@@ -73,8 +82,13 @@
 <div class="layout">
 <section class="panel"><div class="sectionhead"><h2>Tablero de análisis</h2><span id="turn" class="badge">Blancas juegan</span></div><div class="boardarea"><div id="board" class="board" aria-label="Tablero de ajedrez"></div><div class="evalrow"><span id="eval" class="small">Evaluación: —</span><div class="evalbar"><div id="evalfill" class="evalfill"></div></div><span id="depth" class="small">Stockfish listo al iniciar</span></div><div class="controls"><button id="start" title="Primera posición">⏮ Inicio</button><button id="back" title="Movimiento anterior">◀ Atrás</button><button id="next" title="Movimiento siguiente">Adelante ▶</button><button id="end" title="Última posición">Final ⏭</button><button id="flip">↻ Girar</button></div></div>
 <div class="section"><div class="sectionhead"><h2>Movimientos</h2><span class="small" id="moveCount">0 jugadas</span></div><div id="moves" class="moves"><span class="small">Importa una partida PGN para comenzar.</span></div></div>
-<div class="section"><h2>1. Pega tu partida</h2><p class="small" style="margin:-7px 0 10px">Copia el PGN de Chess.com aquí. Después toca «⚡ Revisar ahora»; se aceptan etiquetas como $6, comentarios y variantes.</p><textarea id="pgn" class="field" placeholder="Pega aquí el PGN de tu partida..."></textarea><div class="controls"><button id="load">Cargar PGN</button><button id="quickReview" style="background:#176346;border-color:#2ca878;font-weight:700">⚡ Revisar ahora</button><button id="sample">Probar ejemplo</button><label style="display:inline-flex;align-items:center;gap:6px"><input id="file" type="file" accept=".pgn,.txt,text/plain"> <span class="small">Abrir archivo</span></label></div><div id="message" class="status">Listo. Pega un PGN o carga la partida de ejemplo.</div></div></section>
-<section class="panel"><div class="sectionhead"><h2>Análisis del motor</h2><button id="analyze">▶ Analizar partida</button></div><p class="small">Stockfish se ejecuta en tu navegador. El primer inicio necesita conexión para descargar el motor.</p><div class="summary"><div class="stat"><strong id="whiteAcc">—</strong><span>Blancas · precisión estimada</span></div><div class="stat"><strong id="blackAcc">—</strong><span>Negras · precisión estimada</span></div><div class="stat"><strong id="errors">0</strong><span>Errores detectados</span></div></div>
+<div class="section"><div class="step-help"><b>Cómo usarlo:</b> pega el PGN o abre un archivo → pulsa <b>Cargar PGN</b> → pulsa <b>Analizar partida</b>. Si solo quieres comprobar que se lee, primero usa <b>Cargar PGN</b>.</div><h2>1. Pega tu partida</h2><p class="small" style="margin:-7px 0 10px">Copia el PGN de Chess.com aquí. Después toca «⚡ Revisar ahora»; se aceptan etiquetas como $6, comentarios y variantes.</p><textarea id="pgn" class="field" placeholder="Pega aquí el PGN de tu partida..."></textarea><div class="controls"><button id="load">Cargar PGN</button><button id="quickReview" style="background:#176346;border-color:#2ca878;font-weight:700">⚡ Revisar ahora</button><button id="sample">Probar ejemplo</button><label style="display:inline-flex;align-items:center;gap:6px"><input id="file" type="file" accept=".pgn,.txt,text/plain"> <span class="small">Abrir archivo</span></label></div><div id="message" class="status">Listo. Pega un PGN o carga la partida de ejemplo.</div></div></section>
+<section class="panel"><div class="sectionhead"><h2>Análisis del motor</h2><button id="analyze">▶ Analizar partida</button></div><p class="small">Flujo sencillo: 1) pega el PGN, 2) cárgalo, 3) inicia el análisis. El motor necesita conexión.</p>
+<div id="analysisProgress" class="progress-wrap" role="status" aria-live="polite">
+ <div class="progress-top"><strong id="progressLabel">Listo para analizar</strong><span id="progressPct">0%</span></div>
+ <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+ <p id="progressDetail" class="small">La barra mostrará el avance y el estado actual.</p>
+</div><div class="summary"><div class="stat"><strong id="whiteAcc">—</strong><span>Blancas · precisión estimada</span></div><div class="stat"><strong id="blackAcc">—</strong><span>Negras · precisión estimada</span></div><div class="stat"><strong id="errors">0</strong><span>Errores detectados</span></div></div>
 <div class="section"><h2>Jugada seleccionada</h2><div class="row"><strong id="selectedMove">—</strong><span id="tag" class="badge">Sin analizar</span></div><p id="explain" class="small">Selecciona una jugada o ejecuta el análisis para ver la evaluación y la mejor alternativa.</p><div class="section"><span class="small">Mejor alternativa del motor</span><div id="best" class="varline">—</div></div><div class="section"><span class="small">Variación principal</span><div id="pv" class="varline">—</div></div><div class="section"><h2>Flechas en el tablero</h2><div class="arrows-note">Verde: mejor movimiento sugerido. Rojo: jugada analizada con pérdida importante. Azul: movimiento seleccionado.</div></div></div>
 <div class="section"><div class="sectionhead"><h2>Resumen de la partida</h2><button id="export">Exportar informe</button></div><div id="report" class="status">El resumen aparecerá después del análisis.</div></div>
 <div class="section"><h2>Opciones</h2><div class="row"><label class="small grow" for="depthInput">Profundidad del motor (más alto = más lento)</label><select id="depthInput" class="field" style="width:100px"><option>10</option><option selected>13</option><option>16</option><option>20</option></select></div><div class="row" style="margin-top:8px"><label class="small grow" for="arrows">Mostrar flechas de análisis</label><input type="checkbox" id="arrows" checked></div></div>
@@ -90,19 +104,27 @@ const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'
 let game=new Chess(), moves=[], cursor=0, flipped=false, selected=null, legal=[], engine=null, engineReady=false, busy=false, analysis={}, currentAnalysis=null, arrows=[], analysisQueue=[], queueIndex=0, runDepth=13, lastFen=null;
 const sample='[Event "Partida de ejemplo"]\n[White "ChessClau"]\n[Black "Invitado"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 1/2-1/2';
 function say(text,type=''){ $('message').textContent=text;$('message').className='status '+type; }
+function setProgress(percent,label,detail){
+ const p=Math.max(0,Math.min(100,Math.round(percent)));
+ if($('progressFill'))$('progressFill').style.width=p+'%';
+ if($('progressPct'))$('progressPct').textContent=p+'%';
+ if($('progressLabel'))$('progressLabel').textContent=label;
+ if($('progressDetail'))$('progressDetail').textContent=detail||'';
+}
 function snapshotAt(n){const g=new Chess();if(moves.length)g.load_pgn(moves.slice(0,n).join(' ')+' *');return g;}
 function current(){const g=new Chess();if(cursor)g.load_pgn(moves.slice(0,cursor).join(' ')+' *');return g;}
 function sanMoves(pgn){const g=new Chess();if(!g.load_pgn(pgn,{sloppy:true})) throw Error('No pude leer el PGN. Comprueba que tenga cabecera o movimientos SAN válidos.');return g.history();}
 function parsePgnSafe(text){
- const g=new Chess();
- try{if(g.load_pgn(text,{sloppy:true})&&g.history().length)return g;}catch(_){}
  let body=String(text||'').replace(/^\s*\[[^\]]*\]\s*$/gm,' ').replace(/\{[\s\S]*?\}/g,' ').replace(/;[^\n]*/g,' ');
  let depth=0,clean='';
  for(const ch of body){if(ch==='('){depth++;continue;}if(ch===')'){depth=Math.max(0,depth-1);continue;}if(depth===0)clean+=ch;}
  clean=clean.replace(/\$\d+/g,' ').replace(/\b\d+\.(?:\.\.)?/g,' ').replace(/(?:1-0|0-1|1\/2-1\/2|\*)/g,' ').replace(/[!?]+/g,' ').replace(/\be\.p\./gi,' ');
- const tokens=clean.split(/\s+/).filter(Boolean);
- const replay=new Chess();
- for(const token of tokens){if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token))continue;let played;try{played=replay.move(token,{sloppy:true});}catch(_){played=null;}if(!played)throw Error('No pude interpretar la jugada «'+token+'». Revisa el PGN cerca de ese movimiento.');}
+ const tokens=clean.split(/\s+/).filter(Boolean), replay=new Chess();
+ for(const token of tokens){
+   if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token))continue;
+   let played=null;try{played=replay.move(token,{sloppy:true});}catch(_){}
+   if(!played)throw Error('No pude leer la jugada «'+token+'». Comprueba el PGN y vuelve a pegarlo completo.');
+ }
  return replay;
 }
 function loadPgn(text){try{if(!String(text||'').trim())throw Error('Pega el PGN en el cuadro o elige un archivo.');const g=parsePgnSafe(text);moves=g.history();if(!moves.length)throw Error('El PGN no contiene jugadas reconocibles.');cursor=0;analysis={};arrows=[];selected=null;render();say('¡Partida cargada! '+Math.ceil(moves.length/2)+' jugadas completas ('+moves.length+' medios movimientos). Ahora pulsa «Analizar partida» o «Revisar ahora».','ok');$('report').textContent='Partida cargada. Pulsa «Revisar ahora» para iniciar el análisis.';$('whiteAcc').textContent='—';$('blackAcc').textContent='—';$('errors').textContent='0';$('pgn').value=text;return true;}catch(e){say(e.message||'Error al cargar PGN.','err');return false;}}
@@ -139,13 +161,53 @@ function uci(g,m){const from=m.from,to=m.to,promo=m.promotion||'';return from+to
 function scoreFromInfo(s){const cp=s.match(/score cp (-?\d+)/),mate=s.match(/score mate (-?\d+)/);if(cp)return Number(cp[1])/100;if(mate)return Number(mate[1])>0?10-Number(mate[1]): -10-Number(mate[1]);return null;}
 function analyzePosition(fen,depth){return new Promise((resolve,reject)=>{if(!engineReady)return reject(Error('Stockfish no está listo.'));let best=null,score=0,pv='',d=0;const listener=e=>{const s=String(e.data);if(!s.startsWith('info ')&&!s.startsWith('bestmove'))return;const dd=s.match(/\bdepth (\d+)/);if(dd)d=Number(dd[1]);const sc=scoreFromInfo(s);if(sc!==null)score=sc;const p=s.match(/\bpv ((?:[a-h][1-8][a-h][1-8][qrbn]?\s*)+)/);if(p)pv=p[1].trim();if(s.startsWith('bestmove')){engine.removeEventListener('message',listener);const bm=s.split(/\s+/)[1];resolve({bestMove:bm==='(none)'?null:bm,score,pv,depth:d});}};engine.addEventListener('message',listener);engine.postMessage('position fen '+fen);engine.postMessage('go depth '+depth);});}
 function labelFor(loss,move,prev){if(loss<.12)return {label:'Mejor / excelente',explanation:'La jugada mantiene prácticamente toda la evaluación del motor.'};if(loss<.35)return {label:'Buena',explanation:'Una jugada sólida; la diferencia con la mejor opción es pequeña.'};if(loss<.8)return {label:'Imprecisión',explanation:'Había una opción más precisa que podía mejorar la posición.'};if(loss<1.8)return {label:'Error',explanation:'La jugada pierde una ventaja relevante o empeora la posición.'};return {label:'Error grave',explanation:'La jugada permite una mejora importante al rival o desperdicia una oportunidad clara.'};}
-async function runAnalysis(){if(busy)return;if(!moves.length){say('Primero carga una partida PGN.','err');return;}busy=true;$('analyze').disabled=true;$('analyze').textContent='Analizando…';analysis={};const depth=Number($('depthInput').value);try{await bootEngine();const total=moves.length;let whiteLoss=[],blackLoss=[],mistakes=0;for(let i=0;i<total;i++){const before=position(i),after=position(i+1),mv=before.history({verbose:true}).slice(-1)[0];const fen=before.fen();say('Analizando jugada '+(i+1)+' de '+total+'…');const pre=await analyzePosition(fen,depth);const best=pre.bestMove;const bestSan=best?(()=>{const gg=new Chess(fen);const mm=gg.move({from:best.slice(0,2),to:best.slice(2,4),promotion:best[4]});return mm?mm.san:best;})():'—';const post=await analyzePosition(after.fen(),depth);const mover=before.turn();const evalBefore=mover==='w'?pre.score:-pre.score;const evalAfter=mover==='w'?-post.score:post.score;const loss=Math.max(0,evalBefore-evalAfter);const info=labelFor(loss,mv,best);const record={...info,loss,score:post.score,bestMove:best,bestSan,pv:pre.pv,depth};analysis[i+1]=record;if(mover==='w')whiteLoss.push(loss);else blackLoss.push(loss);if(loss>=.8)mistakes++;if(i%2===0){cursor=i+1;render();} }const accuracy=a=>a.length?Math.round(100-a.reduce((s,x)=>s+Math.min(8,x*12),0)/a.length):100;$('whiteAcc').textContent=accuracy(whiteLoss)+'%';$('blackAcc').textContent=accuracy(blackLoss)+'%';$('errors').textContent=mistakes;const report='Análisis terminado a profundidad '+depth+'. Blancas: '+accuracy(whiteLoss)+'% de precisión estimada; negras: '+accuracy(blackLoss)+'%. Se detectaron '+mistakes+' errores o errores graves. Estas métricas son aproximaciones propias, no las fórmulas oficiales de Chess.com.';$('report').textContent=report;say('Análisis completo. Puedes tocar cualquier movimiento para revisar sus flechas y alternativas.','ok');cursor=moves.length;render();}catch(e){say(e.message||'Error durante el análisis.','err');}finally{busy=false;$('analyze').disabled=false;$('analyze').textContent='▶ Analizar partida';}}
+async function runAnalysis(){
+ if(busy)return;
+ if(!moves.length){say('Primero pega o abre un PGN y pulsa «Cargar PGN».','err');return;}
+ busy=true;$('analyze').disabled=true;$('quickReview').disabled=true;$('load').disabled=true;
+ $('analyze').textContent='Preparando…';analysis={};setProgress(1,'Conectando con el motor','Descargando/iniciando Stockfish; esto puede tardar la primera vez.');
+ const depth=Number($('depthInput').value);let completed=0;
+ try{
+   await bootEngine();
+   const total=moves.length;let whiteLoss=[],blackLoss=[],mistakes=0;
+   setProgress(2,'Motor listo','Analizando '+total+' medios movimientos a profundidad '+depth+'.');
+   for(let i=0;i<total;i++){
+     const before=position(i),after=position(i+1),mv=before.history({verbose:true}).slice(-1)[0],fen=before.fen();
+     setProgress((i/total)*100,'Analizando jugada '+(i+1)+' de '+total,'Evaluando posición anterior…');
+     const pre=await analyzePosition(fen,depth);
+     const best=pre.bestMove;
+     const bestSan=best?(()=>{const gg=new Chess(fen);const mm=gg.move({from:best.slice(0,2),to:best.slice(2,4),promotion:best[4]});return mm?mm.san:best;})():'—';
+     setProgress(((i+.5)/total)*100,'Analizando jugada '+(i+1)+' de '+total,'Evaluando posición después de '+moves[i]+'…');
+     const post=await analyzePosition(after.fen(),depth);
+     const mover=before.turn(),evalBefore=mover==='w'?pre.score:-pre.score,evalAfter=mover==='w'?-post.score:post.score;
+     const loss=Math.max(0,evalBefore-evalAfter),info=labelFor(loss,mv,best);
+     analysis[i+1]={...info,loss,score:post.score,bestMove:best,bestSan,pv:pre.pv,depth};
+     if(mover==='w')whiteLoss.push(loss);else blackLoss.push(loss);if(loss>=.8)mistakes++;
+     completed=i+1;
+     const pct=Math.round(completed/total*100);
+     setProgress(pct,'Analizando jugada '+completed+' de '+total,'Completado '+completed+'/'+total+' · '+pct+'%. Puedes dejar esta pestaña abierta.');
+     if(i%2===0){cursor=i+1;render();}
+   }
+   const accuracy=a=>a.length?Math.round(100-a.reduce((s,x)=>s+Math.min(8,x*12),0)/a.length):100;
+   $('whiteAcc').textContent=accuracy(whiteLoss)+'%';$('blackAcc').textContent=accuracy(blackLoss)+'%';$('errors').textContent=mistakes;
+   $('report').textContent='Análisis terminado a profundidad '+depth+'. Blancas: '+accuracy(whiteLoss)+'% de precisión estimada; negras: '+accuracy(blackLoss)+'%. Se detectaron '+mistakes+' errores o errores graves. Estas métricas son aproximaciones propias, no las fórmulas oficiales de Chess.com.';
+   say('Análisis completo. Toca cualquier jugada para ver su explicación.','ok');
+   setProgress(100,'Análisis completado','Se revisaron '+total+' medios movimientos. Ya puedes seleccionar jugadas y exportar el informe.');
+   cursor=moves.length;render();
+ }catch(e){
+   const msg=e.message||'Error durante el análisis.';
+   say(msg+' Si se queda en «Conectando con el motor», el problema es la descarga de Stockfish, no tu PGN.','err');
+   setProgress(0,'No se pudo completar el análisis',msg+' Revisa la conexión y recarga la página.');
+ }finally{
+   busy=false;$('analyze').disabled=false;$('quickReview').disabled=false;$('load').disabled=false;$('analyze').textContent='▶ Analizar partida';
+ }
+}
 $('coachToggle').onclick=()=>{const c=$('coach');c.classList.toggle('collapsed');$('coachToggle').textContent=c.classList.contains('collapsed')?'+':'−';};
 $('load').onclick=()=>loadPgn($('pgn').value);$('quickReview').onclick=()=>{if(loadPgn($('pgn').value))runAnalysis();};$('sample').onclick=()=>loadPgn(sample);$('file').onchange=async e=>{const f=e.target.files[0];if(f)loadPgn(await f.text());};$('start').onclick=()=>{cursor=0;selected=null;render();};$('back').onclick=()=>{cursor=Math.max(0,cursor-1);selected=null;render();};$('next').onclick=()=>{cursor=Math.min(moves.length,cursor+1);selected=null;render();};$('end').onclick=()=>{cursor=moves.length;selected=null;render();};$('flip').onclick=()=>{flipped=!flipped;render();};$('analyze').onclick=runAnalysis;$('arrows').onchange=render;
 $('moves').onclick=e=>{const b=e.target.closest('[data-ply]');if(b){cursor=Number(b.dataset.ply);selected=null;render();}};
 const oldRender=render;render=function(){oldRender();updateCoach();const el=$('moves');el.innerHTML='';if(!moves.length){el.innerHTML='<span class="small">Importa una partida PGN para comenzar.</span>';return;}for(let i=0;i<moves.length;i+=2){const num=document.createElement('span');num.className='small';num.textContent=(i/2+1)+'.';el.appendChild(num);for(let j=i;j<Math.min(i+2,moves.length);j++){const btn=document.createElement('button');btn.className='move'+(cursor===j+1?' active':'');btn.dataset.ply=j+1;btn.textContent=moves[j];const a=analysis[j+1];if(a)btn.title=a.label+' · pérdida '+a.loss.toFixed(2);el.appendChild(btn);}}};
 $('export').onclick=()=>{const rows=Object.entries(analysis).sort((a,b)=>Number(a[0])-Number(b[0])).map(([ply,a])=>({ply:Number(ply),move:moves[Number(ply)-1],label:a.label,loss:a.loss,best:a.bestSan,score:a.score,pv:a.pv}));const data={title:'ChessClau Analysis report',generatedAt:new Date().toISOString(),moves:moves.length,summary:$('report').textContent,analysis:rows,pgn:moves.join(' ')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='chessclau-analysis-report.json';a.click();URL.revokeObjectURL(url);};
-render();
+render();setProgress(0,'Listo para analizar','Primero carga una partida PGN.');
 })();
 </script><script>
 (() => {
