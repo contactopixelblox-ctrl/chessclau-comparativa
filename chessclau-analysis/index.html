@@ -28,10 +28,41 @@
 @media(prefers-reduced-motion:reduce){.piece-arrive,.to-square,.coach-avatar,.coach-avatar .body,.coach-avatar .spark,.coach-avatar .shadow,.coach-bubble{animation:none!important}}
 
 @media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{padding:13px}.panel{padding:12px}.top{align-items:flex-start}.pill{display:none}.sq{font-size:clamp(26px,9vw,52px)}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Inicio principal · Beta 1.0 */
+#homeScreen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#174574 0,#09182b 48%,#050b14 100%);overflow:auto}
+.home-card{width:min(760px,100%);border:1px solid #315579;border-radius:28px;padding:clamp(22px,5vw,46px);background:linear-gradient(145deg,#10243bfa,#091626fa);box-shadow:0 28px 90px #0009;text-align:center}
+.home-logo{width:82px;height:82px;margin:0 auto 14px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(135deg,#2b80dc,#17304c);font-size:49px;box-shadow:0 10px 35px #2c80dc44}
+.home-title{font-size:clamp(31px,7vw,52px);line-height:1.05;letter-spacing:-1.5px;margin:8px 0}
+.home-subtitle{color:#a8bed8;margin:12px auto 20px;max-width:490px}
+.home-version{display:inline-flex;align-items:center;gap:7px;border:1px solid #3975a9;background:#143453;color:#9dccff;border-radius:99px;padding:7px 13px;font-size:12px;font-weight:800;letter-spacing:.07em}
+.home-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:25px 0}
+.home-feature{border:1px solid #29435f;border-radius:15px;background:#0a192a;padding:14px 9px}
+.home-feature b{display:block;margin:5px 0 2px;font-size:14px}.home-feature span{font-size:12px;color:#9ab0c9}
+#enterApp{width:100%;padding:14px 18px;border:1px solid #65adff;border-radius:14px;background:linear-gradient(100deg,#1764ad,#287ed0);font-weight:800;font-size:16px;box-shadow:0 9px 26px #1764ad44}
+.home-foot{font-size:12px;color:#7892ae;margin-top:16px}
+@media(max-width:560px){#homeScreen{padding:12px}.home-card{border-radius:22px;padding:24px 17px}.home-features{grid-template-columns:1fr;gap:8px}.home-feature{display:flex;align-items:center;gap:10px;text-align:left;padding:10px}.home-feature b{margin:0}.home-feature span{display:block}}
+@media(prefers-reduced-motion:no-preference){.home-card{animation:home-enter .55s cubic-bezier(.2,.8,.2,1) both}.home-logo{animation:home-glow 3s ease-in-out infinite}@keyframes home-enter{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes home-glow{0%,100%{box-shadow:0 10px 30px #2c80dc33}50%{box-shadow:0 10px 42px #2c80dc77}}}
 </style>
 </head>
-<body><div class="wrap">
-<header class="top"><div class="brand"><div class="logo">♞</div><div><h1>ChessClau <span style="color:#68adff">Analysis</span></h1><p>Lee la partida. Encuentra la idea. Mejora tu juego.</p></div></div><span class="pill">ANÁLISIS LOCAL · BETA 0.1</span></header>
+<body>
+<div id="homeScreen" role="dialog" aria-modal="true" aria-labelledby="homeTitle">
+  <div class="home-card">
+    <div class="home-logo">♞</div>
+    <div class="home-version">✦ VERSIÓN BETA 1.0</div>
+    <h1 id="homeTitle" class="home-title">ChessClau <span style="color:#68adff">Analysis</span></h1>
+    <p class="home-subtitle">Tu espacio para revisar partidas de ajedrez, descubrir errores y aprender una idea nueva en cada movimiento.</p>
+    <div class="home-features">
+      <div class="home-feature"><span style="font-size:24px">♟️</span><div><b>Revisa tu partida</b><span>Pega PGN o abre un archivo.</span></div></div>
+      <div class="home-feature"><span style="font-size:24px">⚡</span><div><b>Analiza jugadas</b><span>Encuentra alternativas y errores.</span></div></div>
+      <div class="home-feature"><span style="font-size:24px">🦉</span><div><b>Aprende con Clau</b><span>Consejos claros durante la revisión.</span></div></div>
+    </div>
+    <button id="enterApp" type="button">Entrar al análisis →</button>
+    <div class="home-foot">Beta 1.0 · Proyecto independiente · Algunas funciones dependen de la conexión a internet.</div>
+  </div>
+</div>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">♞</div><div><h1>ChessClau <span style="color:#68adff">Analysis</span></h1><p>Lee la partida. Encuentra la idea. Mejora tu juego.</p></div></div><span class="pill">ANÁLISIS LOCAL · BETA 1.0</span></header>
 
 <aside id="coach" class="coach" aria-live="polite">
   <div class="coach-bubble"><div class="coach-title" id="coachTitle">Clau · entrenador</div><div class="coach-text" id="coachText">¡Hola! ♟️ Carga una partida y te comentaré las jugadas mientras la revisas.</div></div>
@@ -116,4 +147,17 @@ const oldRender=render;render=function(){oldRender();updateCoach();const el=$('m
 $('export').onclick=()=>{const rows=Object.entries(analysis).sort((a,b)=>Number(a[0])-Number(b[0])).map(([ply,a])=>({ply:Number(ply),move:moves[Number(ply)-1],label:a.label,loss:a.loss,best:a.bestSan,score:a.score,pv:a.pv}));const data={title:'ChessClau Analysis report',generatedAt:new Date().toISOString(),moves:moves.length,summary:$('report').textContent,analysis:rows,pgn:moves.join(' ')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='chessclau-analysis-report.json';a.click();URL.revokeObjectURL(url);};
 render();
 })();
-</script></body></html>
+</script><script>
+(() => {
+ const home = document.getElementById('homeScreen');
+ const enter = document.getElementById('enterApp');
+ if (home && enter) {
+   enter.addEventListener('click', () => {
+     home.style.opacity = '0';
+     home.style.transition = 'opacity .22s ease';
+     window.setTimeout(() => { home.style.display = 'none'; }, 230);
+   });
+ }
+})();
+</script>
+</body></html>
