@@ -322,7 +322,7 @@ async function generateRobloxAvatarRender(){
  try{
   const url=new URL(value);
   if(!['www.roblox.com','roblox.com'].includes(url.hostname.toLowerCase()))throw new Error('Pega un enlace de perfil de roblox.com.');
-  const match=url.pathname.match(/^\\/users\\/(\\d+)(?:\\/profile)?\\/?$/i);
+  const match=url.pathname.match(/^\/users\/(\d+)(?:\/profile)?\/?$/i);
   if(!match)throw new Error('El enlace debe tener el formato roblox.com/users/ID/profile.');
   userId=match[1];
  }catch(e){status.textContent=e.message||'Introduce un enlace de perfil válido.';return}
