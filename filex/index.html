@@ -441,25 +441,58 @@ const FILEX_VERSION_LABEL='FILEX v2.1 · SMART EDITION';
 const updateStatus=$('filexUpdateStatus');
 let latestVersion='';
 function compareVersion(a,b){const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1}return 0}
-function showRefreshButton(){let b=$('filexRefreshButton');if(!b){b=document.createElement('button');b.id='filexRefreshButton';b.className='filex-refresh-button';b.type='button';b.textContent='✨ Nueva versión disponible · Actualizar';b.addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('v',Date.now().toString());location.replace(url.toString())});document.body.appendChild(b)}b.classList.add('visible')}
+function showRefreshButton(){
+ let b=$('filexRefreshButton');
+ if(!b){
+  b=document.createElement('button');b.id='filexRefreshButton';b.className='filex-refresh-button';b.type='button';
+  b.textContent='✨ Actualizar FileX ahora';
+  b.addEventListener('click',()=>{
+   const url=new URL(location.href);
+   url.searchParams.set('v',latestVersion||Date.now().toString());
+   url.searchParams.set('refresh',Date.now().toString());
+   location.replace(url.toString());
+  });
+  document.body.appendChild(b);
+ }
+ b.classList.add('visible');
+}
 async function checkFileXUpdate(manual=false){
- if(manual){updateStatus.textContent='Comprobando si hay una versión nueva…';updateStatus.classList.remove('update-found')}
+ const checkButton=$('filexCheckUpdate');
+ if(manual){
+  checkButton.disabled=true;
+  checkButton.textContent='⏳ Comprobando…';
+  updateStatus.textContent='Consultando la versión publicada de FileX…';
+  updateStatus.classList.remove('update-found');
+ }
  try{
-  const response=await fetch('https://raw.githubusercontent.com/contactopixelblox-ctrl/chessclau-comparativa/main/filex/index.html?check='+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw new Error('No se pudo consultar GitHub');
+  // Consultar GitHub Pages (no la rama main): evita avisos antes de que el despliegue termine.
+  const pageUrl=new URL(location.pathname,location.origin);
+  pageUrl.searchParams.set('filex_check',Date.now().toString());
+  const response=await fetch(pageUrl.toString(),{cache:'no-store',headers:{'Cache-Control':'no-cache','Pragma':'no-cache'}});
+  if(!response.ok)throw new Error('La página publicada respondió '+response.status);
   const html=await response.text();
-  const match=html.match(/FILEX v([0-9]+(?:\.[0-9]+)*)\s*·\s*SMART EDITION/i);
-  if(!match)throw new Error('No se encontró la versión publicada');
+  const match=html.match(/FILEX_VERSION\s*=\s*['"]([0-9]+(?:\.[0-9]+)*)['"]/i)
+   ||html.match(/FILEX v([0-9]+(?:\.[0-9]+)*)\s*·\s*SMART EDITION/i);
+  if(!match)throw new Error('No se encontró el número de versión en la página publicada');
   latestVersion=match[1];
-  if(compareVersion(latestVersion,FILEX_VERSION)>0){
-   updateStatus.textContent='Nueva versión '+latestVersion+' disponible. Pulsa el botón para actualizar.';
+  const comparison=compareVersion(latestVersion,FILEX_VERSION);
+  if(comparison>0){
+   updateStatus.textContent='La versión publicada v'+latestVersion+' es más nueva. Pulsa «Actualizar FileX ahora».';
    updateStatus.classList.add('update-found');showRefreshButton();
-  }else if(manual){updateStatus.textContent='Ya tienes la versión más reciente (v'+FILEX_VERSION+').';}
- }catch(e){if(manual)updateStatus.textContent='No se pudo comprobar ahora. Revisa tu conexión e inténtalo otra vez.'}
+  }else if(manual){
+   updateStatus.textContent=comparison===0
+    ?'FileX v'+FILEX_VERSION+' ya está publicada. No hay una versión más nueva disponible.'
+    :'La página publicada es anterior (v'+latestVersion+'). GitHub Pages aún no refleja la versión actual; inténtalo cuando termine el despliegue.';
+  }
+ }catch(e){
+  if(manual)updateStatus.textContent='No se pudo consultar la página publicada. Comprueba tu conexión y vuelve a intentarlo.';
+ }finally{
+  if(manual){checkButton.disabled=false;checkButton.textContent='🔄 Buscar actualizaciones';}
+ }
 }
 $('filexCheckUpdate').addEventListener('click',()=>checkFileXUpdate(true));
+// Una comprobación al abrir; no repetir consultas automáticas cada cinco minutos.
 checkFileXUpdate(false);
-setInterval(()=>checkFileXUpdate(false),5*60*1000);
 $('filexStart').addEventListener('click',()=>{welcome.classList.add('dismissed');document.body.style.overflow='';});
 document.body.style.overflow='hidden';
 if(window.location.hash){welcome.classList.add('dismissed');document.body.style.overflow='';}
