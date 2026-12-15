@@ -133,8 +133,8 @@ body{background:radial-gradient(ellipse at 50% -10%,#2d4b3a 0,#17232d 48%,#10182
 </div><div class="summary"><div class="stat"><strong id="whiteAcc">—</strong><span>Blancas · precisión estimada</span></div><div class="stat"><strong id="blackAcc">—</strong><span>Negras · precisión estimada</span></div><div class="stat"><strong id="errors">0</strong><span>Errores detectados</span></div></div>
 <div class="section"><h2>Gráfico de evaluación</h2><p class="small">Ventaja aproximada desde el punto de vista de las blancas. Toca una jugada para saltar a ese momento.</p><div id="evalGraph" class="eval-graph" role="img" aria-label="Gráfico de evaluación de la partida"><span class="small">El gráfico aparecerá cuando termine el análisis.</span></div><div class="row small" style="justify-content:space-between"><span>− ventaja negra</span><span>0 igualado</span><span>+ ventaja blanca</span></div></div><div class="section"><h2>Jugada seleccionada</h2><div class="row"><strong id="selectedMove">—</strong><span id="tag" class="badge">Sin analizar</span></div><p id="explain" class="small">Selecciona una jugada o ejecuta el análisis para ver la evaluación y la mejor alternativa.</p><div class="section"><span class="small">Mejor alternativa del motor</span><div id="best" class="varline">—</div></div><div class="section"><span class="small">Variación principal</span><div id="pv" class="varline">—</div></div><div class="section"><h2>Flechas en el tablero</h2><div class="arrows-note">Verde: mejor movimiento sugerido. Rojo: jugada analizada con pérdida importante. Azul: movimiento seleccionado.</div></div></div>
 <div class="section"><div class="sectionhead"><h2>Resumen de la partida</h2><button id="export">Exportar informe</button></div><div id="report" class="status">El resumen aparecerá después del análisis.</div></div>
-<div class="section"><h2>Opciones</h2><div class="row"><label class="small grow" for="depthInput">Potencia · modo móvil recomendado</label><select id="depthInput" class="field" style="width:120px"><option value="6">Ahorro · 6</option><option value="8" selected>Equilibrado · 8</option><option value="10">Más preciso · 10</option></select></div>
-<div class="section"><div class="status">🛡️ Modo local: tu partida se analiza en este dispositivo. No se envía a ningún servidor.</div></div><div class="row" style="margin-top:8px"><label class="small grow" for="arrows">Mostrar flechas de análisis</label><input type="checkbox" id="arrows" checked></div><div class="arrow-legend small"><span><i style="background:#23d6b5"></i> Turquesa: mejor continuación</span><span><i style="background:#ff9d45"></i> Naranja: captura o jaque recomendado</span><span><i style="background:#58a6ff"></i> Azul: defensa recomendada si estás en jaque</span><span><i style="background:#ff667d"></i> Rosa discontinua: jugada realizada</span></div><p class="small">Para reducir el calentamiento: usa «Ahorro» o «Equilibrado», evita analizar varias veces la misma partida y deja descansar el teléfono si se calienta. El motor local seguirá usando CPU.</p></div>
+<div class="section"><h2>Opciones</h2><div class="row"><label class="small grow" for="depthInput">Potencia · modo móvil recomendado</label><select id="depthInput" class="field" style="width:120px"><option value="4" selected>Ahorro · 4</option><option value="6">Equilibrado · 6</option><option value="8">Más preciso · 8</option></select></div>
+<div class="section"><div class="status">🛡️ Modo local: tu partida se analiza en este dispositivo. No se envía a ningún servidor.</div></div><div class="row" style="margin-top:8px"><label class="small grow" for="arrows">Mostrar flechas de análisis</label><input type="checkbox" id="arrows" checked></div><div class="arrow-legend small"><span><i style="background:#23d6b5"></i> Turquesa: mejor continuación</span><span><i style="background:#ff9d45"></i> Naranja: captura o jaque recomendado</span><span><i style="background:#58a6ff"></i> Azul: defensa recomendada si estás en jaque</span><span><i style="background:#ff667d"></i> Rosa discontinua: jugada realizada</span></div><p class="small">Para reducir el calentamiento: usa «Ahorro · 4», analiza una partida por vez y deja descansar el teléfono si se calienta. El motor local sigue usando CPU; esto limita el trabajo, pero no garantiza que el dispositivo no se caliente.</p></div>
 </section></div>
 <footer class="footer">ChessClau Analysis · Proyecto independiente, no afiliado a Chess.com. <span class="footlinks"><a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noreferrer">Stockfish</a> · <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noreferrer">chess.js</a></span><div class="signature">© GS and GPT · Todos los derechos reservados.</div></footer>
 </div>
@@ -144,7 +144,8 @@ body{background:radial-gradient(ellipse at 50% -10%,#2d4b3a 0,#17232d 48%,#10182
 'use strict';
 const $=id=>document.getElementById(id);
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
-let game=new Chess(), moves=[], cursor=0, flipped=false, selected=null, legal=[], engine=null, engineReady=false, busy=false, analysis={}, currentAnalysis=null, arrows=[], analysisQueue=[], queueIndex=0, runDepth=8, lastFen=null, replayTimer=null;\nfunction stopReplay(){if(replayTimer){clearInterval(replayTimer);replayTimer=null;}const b=document.getElementById('play');if(b){b.textContent='▶ Reproducir';b.title='Reproducir la partida desde la posición actual';}}\nfunction toggleReplay(){if(replayTimer){stopReplay();return;}if(!moves.length){say('Primero carga una partida PGN para poder reproducirla.','err');return;}if(cursor>=moves.length)cursor=0;const b=document.getElementById('play');b.textContent='Ⅱ Pausar';b.title='Pausar la reproducción';replayTimer=setInterval(()=>{if(cursor>=moves.length){stopReplay();return;}cursor++;selected=null;render();if(cursor>=moves.length)stopReplay();},850);}
+let game=new Chess(), moves=[], cursor=0, flipped=false, selected=null, legal=[], engine=null, engineReady=false, busy=false, analysis={}, currentAnalysis=null, arrows=[], analysisQueue=[], queueIndex=0, runDepth=6, lastFen=null, replayTimer=null;
+const engineCache=new Map();\nfunction stopReplay(){if(replayTimer){clearInterval(replayTimer);replayTimer=null;}const b=document.getElementById('play');if(b){b.textContent='▶ Reproducir';b.title='Reproducir la partida desde la posición actual';}}\nfunction toggleReplay(){if(replayTimer){stopReplay();return;}if(!moves.length){say('Primero carga una partida PGN para poder reproducirla.','err');return;}if(cursor>=moves.length)cursor=0;const b=document.getElementById('play');b.textContent='Ⅱ Pausar';b.title='Pausar la reproducción';replayTimer=setInterval(()=>{if(cursor>=moves.length){stopReplay();return;}cursor++;selected=null;render();if(cursor>=moves.length)stopReplay();},850);}
 const sample='[Event "Partida de ejemplo"]\n[White "ChessClau"]\n[Black "Invitado"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 1/2-1/2';
 function say(text,type=''){ $('message').textContent=text;$('message').className='status '+type; }
 function setProgress(percent,label,detail){
@@ -238,7 +239,7 @@ function bootEngine(){
    function fail(error){if(settled)return;settled=true;cleanup();try{worker.terminate();}catch(_){}if(engine===worker)engine=null;engineReady=false;reject(error);}
    function onmessage(event){
     const s=String(event.data||'');
-    if(stage==='uci'&&s.includes('uciok')){stage='ready';worker.postMessage('isready');return;}
+    if(stage==='uci'&&s.includes('uciok')){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 16');stage='ready';worker.postMessage('isready');return;}
     if(stage==='ready'&&s.includes('readyok')){settled=true;cleanup();engineReady=true;say('Stockfish listo. Preparando análisis…','ok');resolve();return;}
     if(/error|failed|abort/i.test(s)&&/wasm|fetch|load|network/i.test(s)){fail(Error('No se pudo descargar Stockfish/WebAssembly. Comprueba la conexión e inténtalo de nuevo.'));}
    }
@@ -257,12 +258,12 @@ async function runAnalysis(){
  if(!moves.length){say('Primero pega o abre un PGN y pulsa «Cargar PGN».','err');return;}
  busy=true;$('analyze').disabled=true;$('quickReview').disabled=true;$('load').disabled=true;
  $('analyze').textContent='Preparando…';analysis={};setProgress(1,'Iniciando motor local','No se usa servidor. El primer inicio puede tardar un poco.');
- const depth=Math.min(10,Math.max(6,Number($('depthInput').value)||8));let completed=0;
+ const depth=Math.min(8,Math.max(4,Number($('depthInput').value)||6));let completed=0;
  try{
    await bootEngine();
-   const total=moves.length;let whiteLoss=[],blackLoss=[],mistakes=0;const positionCache=new Map();
-   const cachedAnalyze=async fen=>{if(positionCache.has(fen))return positionCache.get(fen);const pending=analyzePosition(fen,depth);positionCache.set(fen,pending);try{return await pending;}catch(err){positionCache.delete(fen);throw err;}};
-   setProgress(2,'Motor local listo','Analizando con profundidad '+depth+'. Las posiciones repetidas se reutilizan para reducir cálculos.');
+   const total=moves.length;let whiteLoss=[],blackLoss=[],mistakes=0;
+   const cachedAnalyze=async fen=>{const key=depth+'|'+fen;if(engineCache.has(key)){const hit=engineCache.get(key);engineCache.delete(key);engineCache.set(key,hit);return hit;}const result=await analyzePosition(fen,depth);engineCache.set(key,result);while(engineCache.size>120)engineCache.delete(engineCache.keys().next().value);return result;};
+   setProgress(2,'Motor local listo','Profundidad '+depth+'. Usa un solo hilo y conserva hasta 120 posiciones recientes para evitar repetir cálculos.');
    for(let i=0;i<total;i++){
      const before=position(i),after=position(i+1),mv=before.history({verbose:true}).slice(-1)[0],fen=before.fen();
      setProgress((i/total)*100,'Analizando jugada '+(i+1)+' de '+total,'Evaluando posición anterior…');
@@ -278,7 +279,8 @@ async function runAnalysis(){
      completed=i+1;
      const pct=Math.round(completed/total*100);
      setProgress(pct,'Analizando jugada '+completed+' de '+total,'Completado '+completed+'/'+total+' · '+pct+'%. Puedes dejar esta pestaña abierta.');
-     if(i%2===0){cursor=i+1;render();}
+     cursor=i+1;render();
+     await new Promise(resolve=>setTimeout(resolve,90));
    }
    const accuracy=a=>a.length?Math.round(100-a.reduce((s,x)=>s+Math.min(8,x*12),0)/a.length):100;
    $('whiteAcc').textContent=accuracy(whiteLoss)+'%';$('blackAcc').textContent=accuracy(blackLoss)+'%';$('errors').textContent=mistakes;
