@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: chessclau-cloud-engine
+    runtime: docker
+    rootDir: chessclau-cloud
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_DEPTH
+        value: "12"
+      - key: MAX_SECONDS
+        value: "5"
