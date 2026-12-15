@@ -66,6 +66,34 @@
 .sq.capture:after{border:3px solid #ed536d;box-shadow:inset 0 0 0 2px #ed536d55}
 .sq .dot{width:27%;height:27%;background:#173d32a8;box-shadow:0 0 0 2px #f1fff044,0 0 10px #2de0a466}
 @media(max-width:600px){.sq .piece-white{-webkit-text-stroke:.8px #26384d}.sq .piece-black{-webkit-text-stroke:.45px #e5edf6}}
+
+/* ChessClau Analysis visual refresh */
+:root{--bg:#101820;--panel:#1b2835;--panel2:#263746;--line:#3a5062;--blue:#81b64c;--green:#81b64c;--red:#fa6a6a;--gold:#f7c843}
+body{background:radial-gradient(ellipse at 50% -10%,#2d4b3a 0,#17232d 48%,#101820 100%)}
+.panel{background:linear-gradient(145deg,#202f3c,#18242f);border-color:#344958}
+.board{border:3px solid #293c32;border-radius:5px;box-shadow:0 16px 36px #0006}
+.sq.light{background:#eeeed2;color:#222}
+.sq.dark{background:#769656;color:#182018}
+.sq.last.light{background:#f6f669}.sq.last.dark{background:#bbca44}
+.sq.selected{box-shadow:inset 0 0 0 4px #f5c842}
+.sq .dot{width:25%;height:25%;background:#1c332b99}
+.sq.capture:after{border-color:#e34f5fbb}
+.controls button{transition:transform .12s ease,filter .12s ease;border-radius:9px}
+.controls button:active{transform:scale(.97)}
+#play{background:linear-gradient(135deg,#83bd50,#568c32);color:#10200c;border:1px solid #a3d76e;font-weight:800;min-width:132px;box-shadow:0 4px 12px #5b8e3633}
+#play:hover{filter:brightness(1.12)}
+.move{background:#263746;border-color:#3b5263}
+.move.active{background:#356a9a;border-color:#82c4ff}
+.move-mark{box-shadow:0 1px 4px #0003}
+.move.brilliant .move-mark{background:#20a89a;color:#fff}
+.move.great .move-mark{background:#3989d8;color:#fff}
+.move.best .move-mark{background:#31a66a;color:#fff}
+.move.excellent .move-mark{background:#77a93d;color:#fff}
+.move.good .move-mark{background:#557fba;color:#fff}
+.move.inaccuracy .move-mark{background:#e2b43e;color:#332500}
+.move.mistake .move-mark,.move.error .move-mark{background:#e7833c;color:#fff}
+.move.blunder .move-mark{background:#dc4b61;color:#fff}
+@media(max-width:760px){.wrap{padding:12px}.layout{grid-template-columns:minmax(0,1fr)}.panel{padding:12px}.boardarea{width:100%}.controls button{min-width:calc(25% - 8px)}#play{flex:1.5}}
 </style>
 </head>
 <body>
@@ -94,7 +122,7 @@
 </aside>
 
 <div class="layout">
-<section class="panel"><div class="sectionhead"><h2>Tablero de análisis</h2><span id="turn" class="badge">Blancas juegan</span></div><div class="boardarea"><div id="board" class="board" aria-label="Tablero de ajedrez"></div><div class="evalrow"><span id="eval" class="small">Evaluación: —</span><div class="evalbar"><div id="evalfill" class="evalfill"></div></div><span id="depth" class="small">Stockfish listo al iniciar</span></div><div class="controls"><button id="start" title="Primera posición">⏮ Inicio</button><button id="back" title="Movimiento anterior">◀ Atrás</button><button id="next" title="Movimiento siguiente">Adelante ▶</button><button id="end" title="Última posición">Final ⏭</button><button id="flip">↻ Girar</button></div></div>
+<section class="panel"><div class="sectionhead"><h2>Tablero de análisis</h2><span id="turn" class="badge">Blancas juegan</span></div><div class="boardarea"><div id="board" class="board" aria-label="Tablero de ajedrez"></div><div class="evalrow"><span id="eval" class="small">Evaluación: —</span><div class="evalbar"><div id="evalfill" class="evalfill"></div></div><span id="depth" class="small">Stockfish listo al iniciar</span></div><div class="controls"><button id="start" title="Primera posición">⏮ Inicio</button><button id="back" title="Movimiento anterior">◀ Atrás</button><button id="play" title="Reproducir la partida desde la posición actual" aria-label="Reproducir partida">▶ Reproducir</button><button id="next" title="Movimiento siguiente">Adelante ▶</button><button id="end" title="Última posición">Final ⏭</button><button id="flip">↻ Girar</button></div></div>
 <div class="section"><div class="sectionhead"><h2>Movimientos</h2><span class="small" id="moveCount">0 jugadas</span></div><div id="moves" class="moves"><span class="small">Importa una partida PGN para comenzar.</span></div></div>
 <div class="section"><div class="step-help"><b>Cómo usarlo:</b> pega el PGN o abre un archivo → pulsa <b>Cargar PGN</b> → pulsa <b>Analizar partida</b>. Si solo quieres comprobar que se lee, primero usa <b>Cargar PGN</b>.</div><h2>1. Pega tu partida</h2><p class="small" style="margin:-7px 0 10px">Copia el PGN de Chess.com aquí. Después toca «⚡ Revisar ahora»; se aceptan etiquetas como $6, comentarios y variantes.</p><textarea id="pgn" class="field" placeholder="Pega aquí el PGN de tu partida..."></textarea><div class="controls"><button id="load">Cargar PGN</button><button id="quickReview" style="background:#176346;border-color:#2ca878;font-weight:700">⚡ Revisar ahora</button><button id="sample">Probar ejemplo</button><label style="display:inline-flex;align-items:center;gap:6px"><input id="file" type="file" accept=".pgn,.txt,text/plain"> <span class="small">Abrir archivo</span></label></div><div id="message" class="status">Listo. Pega un PGN o carga la partida de ejemplo.</div></div></section>
 <section class="panel"><div class="sectionhead"><h2>Análisis del motor</h2><button id="analyze">▶ Analizar partida</button></div><p class="small">Flujo sencillo: 1) pega el PGN, 2) cárgalo, 3) inicia el análisis. El motor necesita conexión.</p>
@@ -115,7 +143,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
-let game=new Chess(), moves=[], cursor=0, flipped=false, selected=null, legal=[], engine=null, engineReady=false, busy=false, analysis={}, currentAnalysis=null, arrows=[], analysisQueue=[], queueIndex=0, runDepth=13, lastFen=null;
+let game=new Chess(), moves=[], cursor=0, flipped=false, selected=null, legal=[], engine=null, engineReady=false, busy=false, analysis={}, currentAnalysis=null, arrows=[], analysisQueue=[], queueIndex=0, runDepth=13, lastFen=null, replayTimer=null;\nfunction stopReplay(){if(replayTimer){clearInterval(replayTimer);replayTimer=null;}const b=document.getElementById('play');if(b){b.textContent='▶ Reproducir';b.title='Reproducir la partida desde la posición actual';}}\nfunction toggleReplay(){if(replayTimer){stopReplay();return;}if(!moves.length){say('Primero carga una partida PGN para poder reproducirla.','err');return;}if(cursor>=moves.length)cursor=0;const b=document.getElementById('play');b.textContent='Ⅱ Pausar';b.title='Pausar la reproducción';replayTimer=setInterval(()=>{if(cursor>=moves.length){stopReplay();return;}cursor++;selected=null;render();if(cursor>=moves.length)stopReplay();},850);}
 const sample='[Event "Partida de ejemplo"]\n[White "ChessClau"]\n[Black "Invitado"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 1/2-1/2';
 function say(text,type=''){ $('message').textContent=text;$('message').className='status '+type; }
 function setProgress(percent,label,detail){
@@ -262,8 +290,8 @@ async function runAnalysis(){
  }
 }
 $('coachToggle').onclick=()=>{const c=$('coach');c.classList.toggle('collapsed');$('coachToggle').textContent=c.classList.contains('collapsed')?'+':'−';};
-$('load').onclick=()=>loadPgn($('pgn').value);$('quickReview').onclick=()=>{if(loadPgn($('pgn').value))runAnalysis();};$('sample').onclick=()=>loadPgn(sample);$('file').onchange=async e=>{const f=e.target.files[0];if(f)loadPgn(await f.text());};$('start').onclick=()=>{cursor=0;selected=null;render();};$('back').onclick=()=>{cursor=Math.max(0,cursor-1);selected=null;render();};$('next').onclick=()=>{cursor=Math.min(moves.length,cursor+1);selected=null;render();};$('end').onclick=()=>{cursor=moves.length;selected=null;render();};$('flip').onclick=()=>{flipped=!flipped;render();};$('analyze').onclick=runAnalysis;$('arrows').onchange=render;
-$('moves').onclick=e=>{const b=e.target.closest('[data-ply]');if(b){cursor=Number(b.dataset.ply);selected=null;render();}};
+$('load').onclick=()=>{stopReplay();loadPgn($('pgn').value);};$('play').onclick=toggleReplay;$('quickReview').onclick=()=>{if(loadPgn($('pgn').value))runAnalysis();};$('sample').onclick=()=>{stopReplay();loadPgn(sample);};$('file').onchange=async e=>{const f=e.target.files[0];if(f)loadPgn(await f.text());};$('start').onclick=()=>{stopReplay();cursor=0;selected=null;render();};$('back').onclick=()=>{stopReplay();cursor=Math.max(0,cursor-1);selected=null;render();};$('next').onclick=()=>{stopReplay();cursor=Math.min(moves.length,cursor+1);selected=null;render();};$('end').onclick=()=>{stopReplay();cursor=moves.length;selected=null;render();};$('flip').onclick=()=>{flipped=!flipped;render();};$('analyze').onclick=runAnalysis;$('arrows').onchange=render;
+$('moves').onclick=e=>{const b=e.target.closest('[data-ply]');if(b){stopReplay();cursor=Number(b.dataset.ply);selected=null;render();}};
 const oldRender=render;render=function(){oldRender();updateCoach();const el=$('moves');el.innerHTML='';if(!moves.length){el.innerHTML='<span class="small">Importa una partida PGN para comenzar.</span>';return;}for(let i=0;i<moves.length;i+=2){const num=document.createElement('span');num.className='small';num.textContent=(i/2+1)+'.';el.appendChild(num);for(let j=i;j<Math.min(i+2,moves.length);j++){const btn=document.createElement('button');const a=analysis[j+1];const mark=a?moveMark(a):null;btn.className='move'+(cursor===j+1?' active':'')+(mark?' '+mark.kind:'');btn.dataset.ply=j+1;btn.textContent=moves[j];if(mark){const icon=document.createElement('span');icon.className='move-mark';icon.textContent=mark.symbol;icon.title=mark.label;btn.appendChild(icon);btn.title=mark.label+' · pérdida '+a.loss.toFixed(2)+' peones';}el.appendChild(btn);}}};
 $('export').onclick=()=>{const rows=Object.entries(analysis).sort((a,b)=>Number(a[0])-Number(b[0])).map(([ply,a])=>({ply:Number(ply),move:moves[Number(ply)-1],label:a.label,loss:a.loss,best:a.bestSan,score:a.score,pv:a.pv}));const data={title:'ChessClau Analysis report',generatedAt:new Date().toISOString(),moves:moves.length,summary:$('report').textContent,analysis:rows,pgn:moves.join(' ')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='chessclau-analysis-report.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 render();setProgress(0,'Listo para analizar','Pega el PGN o usa «Probar ejemplo». El tablero debe aparecer sin iniciar Stockfish.');
