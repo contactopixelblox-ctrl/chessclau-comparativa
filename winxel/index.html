@@ -34,6 +34,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>{if(!Number.isFinite(n)||n<0)return '—';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return n.toFixed(i?2:0)+' '+u[i]};
 const safeName=s=>s.split('/').pop()||s;
 function status(id,msg,type=''){const el=$(id);el.className='status'+(type?' '+type:'');el.textContent=msg}
+function readFileAsArrayBuffer(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('El navegador no pudo acceder al archivo.'));reader.onabort=()=>reject(new Error('La lectura del archivo fue cancelada.'));reader.readAsArrayBuffer(file)})}
 function stats(id,items){const el=$(id);el.innerHTML=items.map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('');el.classList.remove('hidden')}
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab))}));
 let loadedZip=null, zipName='archivo.zip', zipEntries=[];
@@ -42,7 +43,7 @@ $('analyzeBtn').addEventListener('click',async()=>{
  if(!window.JSZip){status('zipStatus','No se pudo cargar la biblioteca ZIP. Comprueba tu conexión y vuelve a intentarlo.','bad');return}
  $('analyzeBtn').disabled=true;$('zipMeter').style.width='20%';$('fileList').innerHTML='';$('zipStats').classList.add('hidden');$('zipActions').classList.add('hidden');status('zipStatus','Leyendo el ZIP…');
  try{
-  const bytes=await f.arrayBuffer();$('zipMeter').style.width='45%';
+  const bytes=await readFileAsArrayBuffer(f);$('zipMeter').style.width='45%';
   loadedZip=await JSZip.loadAsync(bytes,{checkCRC32:false,createFolders:false});zipName=f.name.replace(/\.zip$/i,'')||'archivo';zipEntries=Object.values(loadedZip.files).filter(x=>!x.dir);
   const total=zipEntries.reduce((n,x)=>n+(x._data&&x._data.uncompressedSize||0),0);
   stats('zipStats',[['Tamaño ZIP',fmt(f.size)],['Archivos',String(zipEntries.length)],['Tamaño declarado',fmt(total)],['Carpetas',String(Object.values(loadedZip.files).filter(x=>x.dir).length)]]);
@@ -51,7 +52,7 @@ $('analyzeBtn').addEventListener('click',async()=>{
    const row=document.createElement('div');row.className='file';const info=document.createElement('div');info.className='fileinfo';const name=document.createElement('div');name.className='filename';name.textContent=entry.name;const size=document.createElement('div');size.className='filesize';size.textContent='Archivo dentro del ZIP';info.append(name,size);const dl=document.createElement('button');dl.className='secondary';dl.textContent='Extraer';dl.addEventListener('click',()=>downloadEntry(entry,dl));row.append(info,dl);$('fileList').append(row);
   });
   if(zipEntries.length)$('zipActions').classList.remove('hidden');
- }catch(e){loadedZip=null;zipEntries=[];$('zipMeter').style.width='0';let msg='No se pudo leer este ZIP.';if(/password|encrypted/i.test(String(e)))msg='Parece que el ZIP está protegido con contraseña o cifrado.';else if(/central directory|end of data|corrupt|invalid|unexpected end/i.test(String(e)))msg='El ZIP podría estar incompleto o dañado, o no ser un ZIP estándar.';status('zipStatus',msg+' Detalle técnico: '+String(e.message||e).slice(0,220),'bad')}
+ }catch(e){loadedZip=null;zipEntries=[];$('zipMeter').style.width='0';let msg='No se pudo leer este ZIP.';const detail=String(e.message||e);if(/password|encrypted/i.test(String(e)))msg='Parece que el ZIP está protegido con contraseña o cifrado.';else if(/central directory|end of data|corrupt|invalid|unexpected end/i.test(String(e)))msg='El ZIP podría estar incompleto o dañado, o no ser un ZIP estándar.';else if(/permission|could not be read|notreadable|access|denied|fileerror/i.test(detail.toLowerCase()))msg='Android o el navegador perdió acceso al archivo. Vuelve a seleccionarlo desde Descargas/Archivos; si está en WhatsApp o en la nube, primero guárdalo en el teléfono.';status('zipStatus',msg+' Detalle técnico: '+detail.slice(0,220),'bad')}
  finally{$('analyzeBtn').disabled=false}
 });
 async function downloadEntry(entry,btn){try{btn.disabled=true;btn.textContent='Preparando…';const blob=await entry.async('blob');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=safeName(entry.name);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);btn.textContent='Descargado'}catch(e){btn.textContent='Error';status('zipStatus','No se pudo extraer '+entry.name+': '+String(e.message||e),'bad')}finally{setTimeout(()=>{btn.disabled=false;btn.textContent='Extraer'},1800)}}
