@@ -44,7 +44,7 @@ function read(blob,start,end){return new Promise((resolve,reject)=>{const r=new 
 const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
 const u64=(v,o)=>Number(v.getBigUint64(o,true));
 const CRC=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n});
-function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0}
+function crcAdd(c,b){for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return c}
 const CP437='ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
 function decodeName(b,isUtf8){try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){if(isUtf8)return new TextDecoder().decode(b);return Array.from(b,c=>c<128?String.fromCharCode(c):CP437[c-128]).join('')}}
 // Evita rutas absolutas o con ".." dentro del ZIP nuevo.
@@ -102,25 +102,32 @@ async function salvage(file,progress){
  return list;
 }
 
-async function inflate(data,limit){
- if(!window.DecompressionStream)throw new Error('Tu navegador es antiguo y no puede descomprimir. Actualízalo.');
- const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let total=0;
- for(;;){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>limit){reader.cancel();throw new Error('Ocupa más de lo declarado (dañado o malicioso).')}parts.push(value)}
- const out=new Uint8Array(total);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
-}
+const STEP=1<<20;
+// El archivo se procesa en trozos de 1 MB: nunca se guarda entero en memoria.
+function chunks(file,start,end){let at=start;return new ReadableStream({async pull(c){if(at>=end){c.close();return}const b=await read(file,at,Math.min(at+STEP,end));if(!b.length)throw new Error('Faltan datos.');at+=b.length;c.enqueue(b)}},{highWaterMark:0})}
 
-async function extract(file,e){
+async function extract(file,e,progress){
  if(e.flags&1)throw new Error('Protegido con contraseña.');
  if(e.truncated)throw new Error('Incompleto: el ZIP se cortó.');
  if(e.method!==0&&e.method!==8)throw new Error('Método de compresión no compatible ('+e.method+').');
+ if(e.method===8&&!window.DecompressionStream)throw new Error('Tu navegador es antiguo y no puede descomprimir. Actualízalo.');
  const h=await read(file,e.offset,e.offset+30);
  if(h.length<30||view(h).getUint32(0,true)!==0x04034b50)throw new Error('Cabecera dañada.');
- const start=e.offset+30+view(h).getUint16(26,true)+view(h).getUint16(28,true);
- const raw=await read(file,start,start+e.csize);
- if(raw.length!==e.csize)throw new Error('Faltan datos.');
- let out;try{out=e.method?await inflate(raw,e.size):raw}catch(err){throw err instanceof TypeError?new Error('Datos comprimidos dañados.'):err}
- if(out.length!==e.size||crc32(out)!==e.crc)throw new Error('Dañado: no supera la comprobación CRC.');
- return out;
+ const start=e.offset+30+view(h).getUint16(26,true)+view(h).getUint16(28,true),end=start+e.csize;
+ if(end>file.size)throw new Error('Faltan datos.');
+ let stream=chunks(file,start,end);if(e.method)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'));
+ const reader=stream.getReader(),parts=[];let pending=[],held=0,total=0,crc=-1;
+ // Cada 8 MB se entrega al navegador como Blob, que puede guardarlo fuera de la memoria de la página.
+ const flush=()=>{if(e.method&&pending.length)parts.push(new Blob(pending));pending=[];held=0};
+ try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.length;
+   if(total>e.size){reader.cancel().catch(()=>{});throw new Error('Ocupa más de lo declarado (dañado o malicioso).')}
+   crc=crcAdd(crc,value);if(e.method){pending.push(value);held+=value.length;if(held>=8*STEP)flush()}
+   if(progress)progress(total/e.size)}
+ }catch(err){throw err instanceof TypeError?new Error('Datos comprimidos dañados.'):err}
+ flush();
+ if(total!==e.size||((crc^-1)>>>0)!==e.crc)throw new Error('Dañado: no supera la comprobación CRC.');
+ // Si el archivo va sin comprimir, se entrega directamente la parte del ZIP, sin copiarla.
+ return e.method?new Blob(parts):file.slice(start,end);
 }
 
 async function makeZip(items,progress){
@@ -130,12 +137,10 @@ async function makeZip(items,progress){
   let data;try{data=await it.get()}catch(err){failed.push(it.name);continue}
   let name=cleanPath(it.name),k=1;const m=name.match(/^(.*?)(\.[^./]*)?$/);
   while(used.has(name.toLowerCase()))name=m[1]+' ('+(++k)+')'+(m[2]||'');used.add(name.toLowerCase());
-  let body=data,method=0;
-  if(window.CompressionStream&&data.length>64){try{const c=await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();if(c.size<data.length){body=c;method=8}}catch(e){}}
-  const nb=enc.encode(name),csize=method?body.size:body.length,crc=crc32(data);
-  if(nb.length>0xffff||offset+csize>0xfffffff0||ok>=0xfffe)throw new Error('El resultado supera los límites de un ZIP normal (4 GB). Extrae los archivos uno por uno.');
-  const head=(sig,len)=>{const b=new Uint8Array(len),v=view(b);v.setUint32(0,sig,true);const o=len===30?4:6;if(len===46)v.setUint16(4,20,true);v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+4,method,true);v.setUint32(o+6,it.time||0x00210000,true);v.setUint32(o+10,crc,true);v.setUint32(o+14,csize,true);v.setUint32(o+18,data.length,true);v.setUint16(o+22,nb.length,true);if(len===46)v.setUint32(42,offset,true);return b};
-  parts.push(head(0x04034b50,30),nb,new Blob([body]));central.push(head(0x02014b50,46),nb);offset+=30+nb.length+csize;ok++;
+  const nb=enc.encode(name),size=data.size,crc=it.crc;
+  if(nb.length>0xffff||offset+size>0xfffffff0||ok>=0xfffe)throw new Error('El resultado supera los límites de un ZIP normal (4 GB). Extrae los archivos uno por uno.');
+  const head=(sig,len)=>{const b=new Uint8Array(len),v=view(b);v.setUint32(0,sig,true);const o=len===30?4:6;if(len===46)v.setUint16(4,20,true);v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+4,0,true);v.setUint32(o+6,it.time||0x00210000,true);v.setUint32(o+10,crc,true);v.setUint32(o+14,size,true);v.setUint32(o+18,size,true);v.setUint16(o+22,nb.length,true);if(len===46)v.setUint32(42,offset,true);return b};
+  parts.push(head(0x04034b50,30),nb,data);central.push(head(0x02014b50,46),nb);offset+=30+nb.length+size;ok++;
  }
  const cdSize=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),v=view(end);
  v.setUint32(0,0x06054b50,true);v.setUint16(8,ok,true);v.setUint16(10,ok,true);v.setUint32(12,cdSize,true);v.setUint32(16,offset,true);
@@ -156,7 +161,7 @@ function render(limit=PAGE){
   const dl=node('button','secondary','Extraer');dl.disabled=!!note;dl.addEventListener('click',()=>one(e,dl));row.append(info,dl);return row}));
  if(match.length>limit){const more=node('button','secondary','Mostrar más ('+(match.length-limit)+')');more.addEventListener('click',()=>render(limit+PAGE));list.append(more)}
 }
-async function one(e,btn){const file=current;btn.disabled=true;btn.textContent='Preparando…';try{download(new Blob([await extract(file,e)]),cleanPath(e.name).split('/').pop());btn.textContent='Descargado'}catch(err){btn.textContent='Error';status('zipStatus','No se pudo extraer '+e.name+': '+err.message,'bad')}setTimeout(()=>{btn.disabled=false;btn.textContent='Extraer'},1800)}
+async function one(e,btn){if(busy){status('zipStatus','Espera a que termine la extracción en curso.','warn');return}busy=true;const file=current;btn.disabled=true;btn.textContent='Preparando…';try{download(await extract(file,e,x=>{btn.textContent=Math.floor(x*100)+' %'}),cleanPath(e.name).split('/').pop());btn.textContent='Descargado'}catch(err){btn.textContent='Error';status('zipStatus','No se pudo extraer '+e.name+': '+err.message,'bad')}busy=false;setTimeout(()=>{btn.disabled=false;btn.textContent='Extraer'},1800)}
 function resetZip(){run++;current=null;entries=[];$('fileList').replaceChildren();$('search').value='';for(const id of ['search','zipStats','zipActions'])$(id).classList.add('hidden');meter(0)}
 async function analyze(){
  const f=$('zipInput').files[0];if(!f){status('zipStatus','Primero selecciona un archivo ZIP.','warn');return}
@@ -182,7 +187,7 @@ $('zipInput').addEventListener('change',()=>{if($('zipInput').files[0])analyze()
 $('search').addEventListener('input',()=>render());
 $('extractBtn').addEventListener('click',async()=>{
  if(!current||busy)return;busy=true;const b=$('extractBtn'),file=current,my=run;b.disabled=true;status('zipStatus','Verificando y empaquetando…');
- try{const r=await makeZip(entries.map(e=>({name:e.name,time:e.time,get:()=>extract(file,e)})),x=>{if(my===run)meter(x)});
+ try{const r=await makeZip(entries.map(e=>({name:e.name,time:e.time,crc:e.crc,get:()=>extract(file,e)})),x=>{if(my===run)meter(x)});
   if(my!==run)return;meter(1);
   if(!r.ok){status('zipStatus','Ningún archivo se pudo extraer.','bad');return}
   download(r.blob,zipName+'-recuperado.zip');
