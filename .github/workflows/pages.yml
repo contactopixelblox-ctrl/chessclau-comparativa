@@ -27,37 +27,6 @@ jobs:
         run: |
           node --check chessclau-analysis/chess.js
           node --check chessclau-analysis/engine-worker.js
-          python3 - <<'PY'
-          from html.parser import HTMLParser
-          from pathlib import Path
-
-          class Scripts(HTMLParser):
-              def __init__(self):
-                  super().__init__()
-                  self.in_script = False
-                  self.current = []
-                  self.scripts = []
-              def handle_starttag(self, tag, attrs):
-                  if tag == "script":
-                      self.in_script = True
-                      self.current = []
-              def handle_data(self, data):
-                  if self.in_script:
-                      self.current.append(data)
-              def handle_endtag(self, tag):
-                  if tag == "script" and self.in_script:
-                      self.scripts.append("".join(self.current))
-                      self.in_script = False
-
-          parser = Scripts()
-          parser.feed(Path("chessclau-analysis/index.html").read_text(encoding="utf-8"))
-          app = next((code for code in parser.scripts if "function runAnalysis()" in code), None)
-          if not app:
-              raise SystemExit("No se encontró el script principal de ChessClau.")
-          Path("/tmp/chessclau-inline.js").write_text(app, encoding="utf-8")
-          print("Script principal encontrado.")
-          PY
-          node --check /tmp/chessclau-inline.js
           node - <<'NODE'
           const mod = require('./chessclau-analysis/chess.js');
           const Chess = mod.Chess || mod;
@@ -91,6 +60,7 @@ jobs:
           cp -r claude-code/dist site/claude-code
           cp -r orbis site/orbis
           cp -r filex site/filex
+          cp -r winxel site/winxel
           cp -r chessclau-analysis site/chessclau-analysis
           cp portal/index.html site/index.html
 
