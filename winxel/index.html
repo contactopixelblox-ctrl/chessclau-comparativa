@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#07111f">
 <meta name="description" content="WinXel: herramienta gratuita para inspeccionar ZIP, extraer archivos y revisar videos desde tu navegador.">
 <title>WinXel — ZIP y diagnóstico de archivos</title>
@@ -10,7 +11,7 @@
 :root{color-scheme:dark;--bg:#07111f;--panel:#101e31;--panel2:#0b1727;--line:#223852;--text:#eaf3ff;--muted:#9eb2ca;--blue:#3da9ff;--cyan:#57e0e8;--good:#55d6a2;--warn:#ffc66d;--bad:#ff7d8c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102b49 0,#07111f 52%);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
 a{color:var(--cyan)}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 15px;font-weight:750;color:#04111f;background:linear-gradient(120deg,var(--blue),var(--cyan));box-shadow:0 6px 22px #0003}button.secondary{background:#1b2d43;color:var(--text);border:1px solid var(--line);box-shadow:none}button:disabled{opacity:.45;cursor:not-allowed}
-.wrap{max-width:920px;margin:auto;padding:20px 15px 45px}.top{display:flex;align-items:center;gap:13px;margin:12px 0 22px}.logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#37a9ff,#6af0e8);color:#04111f;font-size:28px;font-weight:950;box-shadow:0 8px 35px #3da9ff35}.brand{font-size:28px;line-height:1.1;letter-spacing:-1px;font-weight:900}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:13px;margin-top:5px}.hero,.panel{background:linear-gradient(145deg,#11243aee,#0b1727f2);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 36px #0002}.hero h1{font-size:clamp(24px,5vw,34px);line-height:1.15;letter-spacing:-.7px;margin:0 0 10px}.hero p{color:var(--muted);margin:0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.chip{font-size:12px;color:#cce5ff;border:1px solid #294661;border-radius:99px;padding:5px 9px;background:#10243a}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}.tab{background:#0d1b2c;border:1px solid var(--line);color:var(--muted);box-shadow:none}.tab.active{color:var(--text);border-color:var(--blue);background:#142b43}.pane{display:none}.pane.active{display:block}.panel h2{font-size:20px;margin:0 0 5px}.desc{color:var(--muted);margin:0 0 16px;font-size:14px}.drop{border:1px dashed #47749b;border-radius:16px;background:#0a1727;padding:22px 14px;text-align:center}.drop strong{display:block;font-size:16px}.drop p{margin:5px 0 13px;color:var(--muted);font-size:13px}.drop input{max-width:100%;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.status{padding:12px 14px;border-radius:12px;background:#0a1727;border:1px solid var(--line);margin-top:14px;color:var(--muted);overflow-wrap:anywhere}.status.good{border-color:#286c58;color:#b8f6df}.status.warn{border-color:#70562d;color:#ffe0a6}.status.bad{border-color:#743745;color:#ffc3cb}.filelist{margin-top:15px;display:grid;gap:8px}.file{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a1727;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fileinfo{min-width:0;overflow-wrap:anywhere}.filename{font-weight:650}.filesize{font-size:12px;color:var(--muted)}.file button{padding:8px 10px;font-size:12px;white-space:nowrap}.meter{height:7px;border-radius:9px;background:#1c3047;overflow:hidden;margin-top:12px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .2s}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{padding:13px;background:#0a1727;border:1px solid var(--line);border-radius:13px}.stat small{display:block;color:var(--muted)}.stat b{font-size:18px;overflow-wrap:anywhere}.note{font-size:12px;color:var(--muted);margin-top:16px}.foot{text-align:center;color:#7f96b1;font-size:12px;padding:10px}.hidden{display:none!important}
+.wrap{max-width:920px;margin:auto;padding:20px 15px 45px}.top{display:flex;align-items:center;gap:13px;margin:12px 0 22px}.logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#37a9ff,#6af0e8);color:#04111f;font-size:28px;font-weight:950;box-shadow:0 8px 35px #3da9ff35}.brand{font-size:28px;line-height:1.1;letter-spacing:-1px;font-weight:900}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:13px;margin-top:5px}.hero,.panel{background:linear-gradient(145deg,#11243aee,#0b1727f2);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 36px #0002}.hero h1{font-size:clamp(24px,5vw,34px);line-height:1.15;letter-spacing:-.7px;margin:0 0 10px}.hero p{color:var(--muted);margin:0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.chip{font-size:12px;color:#cce5ff;border:1px solid #294661;border-radius:99px;padding:5px 9px;background:#10243a}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}.tab{background:#0d1b2c;border:1px solid var(--line);color:var(--muted);box-shadow:none}.tab.active{color:var(--text);border-color:var(--blue);background:#142b43}.pane{display:none}.pane.active{display:block}.panel h2{font-size:20px;margin:0 0 5px}.desc{color:var(--muted);margin:0 0 16px;font-size:14px}.drop{border:1px dashed #47749b;border-radius:16px;background:#0a1727;padding:22px 14px;text-align:center}.drop strong{display:block;font-size:16px}.drop p{margin:5px 0 13px;color:var(--muted);font-size:13px}.drop input{max-width:100%;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.status{padding:12px 14px;border-radius:12px;background:#0a1727;border:1px solid var(--line);margin-top:14px;color:var(--muted);overflow-wrap:anywhere}.status.good{border-color:#286c58;color:#b8f6df}.status.warn{border-color:#70562d;color:#ffe0a6}.status.bad{border-color:#743745;color:#ffc3cb}.filelist{margin-top:15px;display:grid;gap:8px}.file{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a1727;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fileinfo{min-width:0;overflow-wrap:anywhere}.filename{font-weight:650}.filesize{font-size:12px;color:var(--muted)}.file button{padding:8px 10px;font-size:12px;white-space:nowrap}.meter{height:7px;border-radius:9px;background:#1c3047;overflow:hidden;margin-top:12px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .2s}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{padding:13px;background:#0a1727;border:1px solid var(--line);border-radius:13px}.stat small{display:block;color:var(--muted)}.stat b{font-size:18px;overflow-wrap:anywhere}.note{font-size:12px;color:var(--muted);margin-top:16px}.foot{text-align:center;color:#7f96b1;font-size:12px;padding:10px}.hidden{display:none!important}.drop.over{border-color:var(--cyan);background:#10243a}.search{width:100%;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0a1727;color:var(--text)}.filesize.bad{color:var(--bad)}
 @media(max-width:560px){.wrap{padding:14px 11px 32px}.hero,.panel{padding:16px;border-radius:17px}.grid{grid-template-columns:1fr 1fr}.brand{font-size:25px}.file{align-items:flex-start}.actions button{flex:1}}
 </style>
 </head>
@@ -20,54 +21,198 @@ a{color:var(--cyan)}button,input{font:inherit}button{cursor:pointer;border:0;bor
 <section class="hero"><h1>Que tus archivos no te den guerra.</h1><p>Inspecciona ZIP, extrae archivos que se puedan leer y comprueba si un video logra abrirse en tu navegador. Tus archivos se procesan localmente; no se suben a un servidor.</p><div class="chips"><span class="chip">🗜️ Lector ZIP</span><span class="chip">📦 Extracción</span><span class="chip">🎞️ Diagnóstico de video</span><span class="chip">🔒 Procesamiento local</span></div></section>
 <div class="tabs"><button class="tab active" data-tab="zip">🗜️ ZIP y extracción</button><button class="tab" data-tab="video">🎞️ Revisar video</button></div>
 <section id="zip" class="pane active">
-<div class="panel"><h2>1. Analizar un ZIP</h2><p class="desc">Selecciona el archivo que da problemas para ver si WinXel puede leer su índice y listar el contenido.</p><div class="drop"><strong>Elige tu archivo .zip</strong><p>Funciona con ZIP estándar sin contraseña. No borra ni modifica el original.</p><input id="zipInput" type="file" accept=".zip,application/zip,application/x-zip-compressed"></div><div class="actions"><button id="analyzeBtn">Analizar ZIP</button><button class="secondary" id="clearZip">Limpiar</button></div><div id="zipStatus" class="status" role="status">Esperando un archivo ZIP.</div><div class="meter"><span id="zipMeter"></span></div><div id="zipStats" class="grid hidden" style="margin-top:13px"></div><div id="fileList" class="filelist"></div><div id="zipActions" class="actions hidden"><button id="extractBtn">Extraer todo y descargar</button><button class="secondary" id="repackBtn">Crear ZIP con archivos legibles</button></div><p class="note">Nota: si el ZIP está cifrado, muy incompleto o tiene datos dañados, la extracción puede fallar. WinXel puede detectar algunos errores, pero no reconstruye mágicamente archivos perdidos ni extrae RAR/7z.</p></div>
+<div class="panel"><h2>1. Analizar un ZIP</h2><p class="desc">Selecciona el archivo que da problemas para ver si WinXel puede leer su índice y listar el contenido.</p><div class="drop"><strong>Elige tu archivo .zip</strong><p>Tócalo o arrástralo aquí. También intenta rescatar ZIP incompletos. No modifica el original.</p><input id="zipInput" type="file" accept=".zip,application/zip,application/x-zip-compressed"></div><div class="actions"><button id="analyzeBtn">Analizar ZIP</button><button class="secondary" id="clearZip">Limpiar</button></div><div id="zipStatus" class="status" role="status">Esperando un archivo ZIP.</div><div class="meter"><span id="zipMeter"></span></div><div id="zipStats" class="grid hidden" style="margin-top:13px"></div><input id="search" class="search hidden" type="search" placeholder="Buscar archivo…" aria-label="Buscar archivo dentro del ZIP"><div id="fileList" class="filelist"></div><div id="zipActions" class="actions hidden"><button id="extractBtn">Descargar todo lo legible (ZIP)</button></div><p class="note">Nota: los archivos con contraseña se omiten y los dañados se avisan. WinXel puede detectar algunos errores, pero no reconstruye mágicamente archivos perdidos ni extrae RAR/7z.</p></div>
 </section>
 <section id="video" class="pane">
 <div class="panel"><h2>2. Diagnosticar un video</h2><p class="desc">Prueba si el navegador puede leer el contenedor del video y mostrar su duración y resolución. Esto no repara ni convierte el archivo.</p><div class="drop"><strong>Elige el video que no abre</strong><p>Prueba con MP4, WebM o MOV. La compatibilidad depende del navegador y los códecs.</p><input id="videoInput" type="file" accept="video/*,.mkv,.avi,.mov,.mp4,.webm"></div><div class="actions"><button id="checkVideo">Comprobar video</button><button class="secondary" id="clearVideo">Limpiar</button></div><div id="videoStatus" class="status" role="status">Esperando un video.</div><div id="videoStats" class="grid hidden" style="margin-top:13px"></div><video id="preview" class="hidden" controls playsinline style="width:100%;max-height:340px;border-radius:14px;margin-top:14px;background:#000"></video><p class="note">Si muestra “códec no soportado”, el archivo podría estar bien pero usar un códec que el reproductor no admite. Si tampoco puede leer duración o dimensiones, podría estar incompleto o dañado. Esta prueba no puede confirmar el códec exacto en todos los dispositivos.</p></div>
 </section>
 <footer class="foot">WinXel · Proyecto independiente dentro de PixelBlox · No se envían archivos a ningún servidor.</footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 (function(){
+'use strict';
 const $=id=>document.getElementById(id);
 const fmt=n=>{if(!Number.isFinite(n)||n<0)return '—';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return n.toFixed(i?2:0)+' '+u[i]};
-const safeName=s=>s.split('/').pop()||s;
 function status(id,msg,type=''){const el=$(id);el.className='status'+(type?' '+type:'');el.textContent=msg}
-function readFileAsArrayBuffer(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('El navegador no pudo acceder al archivo.'));reader.onabort=()=>reject(new Error('La lectura del archivo fue cancelada.'));reader.readAsArrayBuffer(file)})}
-function stats(id,items){const el=$(id);el.innerHTML=items.map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('');el.classList.remove('hidden')}
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab))}));
-let loadedZip=null, zipName='archivo.zip', zipEntries=[];
-$('analyzeBtn').addEventListener('click',async()=>{
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function stats(id,items){const el=$(id);el.replaceChildren(...items.map(([k,v])=>{const d=node('div','stat');d.append(node('small','',k),node('b','',v));return d}));el.classList.remove('hidden')}
+function download(blob,name){const url=URL.createObjectURL(blob);const a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+
+/* ---------- Motor ZIP: lee el archivo por partes, sin cargarlo entero en memoria ---------- */
+// FileReader en lugar de blob.arrayBuffer(): más fiable en algunos Android.
+function read(blob,start,end){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(new Uint8Array(r.result));r.onerror=()=>reject(r.error||new Error('El navegador no pudo acceder al archivo.'));r.onabort=()=>reject(new Error('La lectura fue cancelada.'));r.readAsArrayBuffer(blob.slice(start,end))})}
+const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
+const u64=(v,o)=>Number(v.getBigUint64(o,true));
+const CRC=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n});
+function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0}
+const CP437='ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
+function decodeName(b,isUtf8){try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){if(isUtf8)return new TextDecoder().decode(b);return Array.from(b,c=>c<128?String.fromCharCode(c):CP437[c-128]).join('')}}
+// Evita rutas absolutas o con ".." dentro del ZIP nuevo.
+const cleanPath=s=>s.replace(/\\/g,'/').split('/').filter(p=>p&&p!=='.'&&p!=='..'&&!/^[a-z]:$/i.test(p)).join('/')||'archivo';
+
+function zip64(extra,e){const v=view(extra);for(let i=0;i+4<=extra.length;){const id=v.getUint16(i,true),len=v.getUint16(i+2,true);if(id===1){let o=i+4;for(const k of ['size','csize','offset'])if(e[k]===0xffffffff&&o+8<=extra.length){e[k]=u64(v,o);o+=8}return}i+=4+len}}
+
+async function readDirectory(file){
+ const tailStart=Math.max(0,file.size-65557),tail=await read(file,tailStart,file.size),tv=view(tail);
+ let i=tail.length-22;while(i>=0&&tv.getUint32(i,true)!==0x06054b50)i--;
+ if(i<0)return null;
+ let count=tv.getUint16(i+10,true),cdSize=tv.getUint32(i+12,true),cdOffset=tv.getUint32(i+16,true),cdEnd=tailStart+i;
+ if(count===0xffff||cdSize===0xffffffff||cdOffset===0xffffffff){
+  if(cdEnd<20)return null;const loc=view(await read(file,cdEnd-20,cdEnd));if(loc.getUint32(0,true)!==0x07064b50)return null;
+  let at=u64(loc,8),rec=view(await read(file,at,at+56));
+  if(rec.byteLength<56||rec.getUint32(0,true)!==0x06064b50){at=cdEnd-76;if(at<0)return null;rec=view(await read(file,at,at+56));if(rec.getUint32(0,true)!==0x06064b50)return null}
+  count=u64(rec,32);cdSize=u64(rec,40);cdOffset=u64(rec,48);cdEnd=at;
+ }
+ const delta=cdEnd-cdSize-cdOffset; // datos añadidos delante del ZIP
+ if(delta<0)return null;
+ const cd=await read(file,cdOffset+delta,cdEnd),v=view(cd),list=[];
+ for(let p=0;p+46<=cd.length&&v.getUint32(p,true)===0x02014b50;){
+  const flags=v.getUint16(p+8,true),n=v.getUint16(p+28,true),x=v.getUint16(p+30,true),c=v.getUint16(p+32,true);
+  const e={flags,method:v.getUint16(p+10,true),time:v.getUint32(p+12,true),crc:v.getUint32(p+16,true),csize:v.getUint32(p+20,true),size:v.getUint32(p+24,true),offset:v.getUint32(p+42,true),name:decodeName(cd.subarray(p+46,p+46+n),flags&0x800)};
+  zip64(cd.subarray(p+46+n,p+46+n+x),e);e.offset+=delta;list.push(e);p+=46+n+x+c;
+ }
+ return list.length===count||(count<0x10000&&list.length%0x10000===count)?list:null;
+}
+
+// Posiciones de cabeceras "PK.." a partir de "from" (por bloques de 1 MB).
+async function*signatures(file,from){
+ for(let base=from;base<file.size;base+=1<<20){const b=await read(file,base,base+(1<<20)+3);
+  for(let i=b.indexOf(0x50);i>=0&&i+4<=b.length&&i<(1<<20);i=b.indexOf(0x50,i+1))if(b[i+1]===0x4b&&((b[i+2]===3&&b[i+3]===4)||(b[i+2]===1&&b[i+3]===2)||(b[i+2]===7&&b[i+3]===8)))yield {at:base+i,kind:b[i+2]}}
+}
+
+// Rescate: sin índice utilizable, se recorren las cabeceras de cada archivo.
+async function salvage(file,progress){
+ const list=[];let skip=0;
+ for await(const s of signatures(file,0)){
+  if(s.at<skip||s.kind!==3)continue;progress(s.at/file.size);
+  const h=await read(file,s.at,s.at+30);if(h.length<30)break;
+  const v=view(h),flags=v.getUint16(6,true),n=v.getUint16(26,true),x=v.getUint16(28,true),start=s.at+30+n+x;
+  if(!n||start>file.size)continue;
+  const meta=await read(file,s.at+30,start);
+  const e={flags,method:v.getUint16(8,true),time:v.getUint32(10,true),crc:v.getUint32(14,true),csize:v.getUint32(18,true),size:v.getUint32(22,true),offset:s.at,name:decodeName(meta.subarray(0,n),flags&0x800)};
+  zip64(meta.subarray(n),e);
+  if(flags&8&&!e.csize){ // tamaños guardados después de los datos
+   let found=false;
+   for await(const d of signatures(file,start)){if(d.kind!==7)continue;const q=view(await read(file,d.at,d.at+16));if(q.byteLength===16&&q.getUint32(8,true)===d.at-start){e.crc=q.getUint32(4,true);e.csize=d.at-start;e.size=q.getUint32(12,true);found=true;break}}
+   if(!found)e.truncated=true;
+  }
+  if(start+e.csize>file.size)e.truncated=true;
+  list.push(e);if(!e.truncated)skip=start+e.csize;
+ }
+ return list;
+}
+
+async function inflate(data,limit){
+ if(!window.DecompressionStream)throw new Error('Tu navegador es antiguo y no puede descomprimir. Actualízalo.');
+ const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let total=0;
+ for(;;){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>limit){reader.cancel();throw new Error('Ocupa más de lo declarado (dañado o malicioso).')}parts.push(value)}
+ const out=new Uint8Array(total);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
+}
+
+async function extract(file,e){
+ if(e.flags&1)throw new Error('Protegido con contraseña.');
+ if(e.truncated)throw new Error('Incompleto: el ZIP se cortó.');
+ if(e.method!==0&&e.method!==8)throw new Error('Método de compresión no compatible ('+e.method+').');
+ const h=await read(file,e.offset,e.offset+30);
+ if(h.length<30||view(h).getUint32(0,true)!==0x04034b50)throw new Error('Cabecera dañada.');
+ const start=e.offset+30+view(h).getUint16(26,true)+view(h).getUint16(28,true);
+ const raw=await read(file,start,start+e.csize);
+ if(raw.length!==e.csize)throw new Error('Faltan datos.');
+ let out;try{out=e.method?await inflate(raw,e.size):raw}catch(err){throw err instanceof TypeError?new Error('Datos comprimidos dañados.'):err}
+ if(out.length!==e.size||crc32(out)!==e.crc)throw new Error('Dañado: no supera la comprobación CRC.');
+ return out;
+}
+
+async function makeZip(items,progress){
+ const enc=new TextEncoder(),parts=[],central=[],used=new Set(),failed=[];let offset=0,done=0,ok=0;
+ for(const it of items){
+  progress(done++/items.length);
+  let data;try{data=await it.get()}catch(err){failed.push(it.name);continue}
+  let name=cleanPath(it.name),k=1;const m=name.match(/^(.*?)(\.[^./]*)?$/);
+  while(used.has(name.toLowerCase()))name=m[1]+' ('+(++k)+')'+(m[2]||'');used.add(name.toLowerCase());
+  let body=data,method=0;
+  if(window.CompressionStream&&data.length>64){try{const c=await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();if(c.size<data.length){body=c;method=8}}catch(e){}}
+  const nb=enc.encode(name),csize=method?body.size:body.length,crc=crc32(data);
+  if(nb.length>0xffff||offset+csize>0xfffffff0||ok>=0xfffe)throw new Error('El resultado supera los límites de un ZIP normal (4 GB). Extrae los archivos uno por uno.');
+  const head=(sig,len)=>{const b=new Uint8Array(len),v=view(b);v.setUint32(0,sig,true);const o=len===30?4:6;if(len===46)v.setUint16(4,20,true);v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+4,method,true);v.setUint32(o+6,it.time||0x00210000,true);v.setUint32(o+10,crc,true);v.setUint32(o+14,csize,true);v.setUint32(o+18,data.length,true);v.setUint16(o+22,nb.length,true);if(len===46)v.setUint32(42,offset,true);return b};
+  parts.push(head(0x04034b50,30),nb,new Blob([body]));central.push(head(0x02014b50,46),nb);offset+=30+nb.length+csize;ok++;
+ }
+ const cdSize=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),v=view(end);
+ v.setUint32(0,0x06054b50,true);v.setUint16(8,ok,true);v.setUint16(10,ok,true);v.setUint32(12,cdSize,true);v.setUint32(16,offset,true);
+ return {blob:new Blob([...parts,...central,end],{type:'application/zip'}),ok,failed};
+}
+
+/* ---------- Interfaz ---------- */
+const tabs=document.querySelectorAll('.tab');
+tabs.forEach(btn=>{btn.setAttribute('aria-pressed',btn.classList.contains('active'));btn.addEventListener('click',()=>{tabs.forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',b===btn)});document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab))})});
+let current=null,entries=[],zipName='archivo',run=0,busy=false;
+const meter=r=>{$('zipMeter').style.width=Math.round(r*100)+'%'};
+const PAGE=200;
+function render(limit=PAGE){
+ const q=$('search').value.trim().toLowerCase(),match=entries.filter(e=>e.name.toLowerCase().includes(q)),list=$('fileList');
+ list.replaceChildren(...match.slice(0,limit).map(e=>{
+  const row=node('div','file'),info=node('div','fileinfo'),note=e.flags&1?'con contraseña':e.truncated?'incompleto':'';
+  info.append(node('div','filename',e.name),node('div','filesize'+(note?' bad':''),fmt(e.size)+(note?' · '+note:'')));
+  const dl=node('button','secondary','Extraer');dl.disabled=!!note;dl.addEventListener('click',()=>one(e,dl));row.append(info,dl);return row}));
+ if(match.length>limit){const more=node('button','secondary','Mostrar más ('+(match.length-limit)+')');more.addEventListener('click',()=>render(limit+PAGE));list.append(more)}
+}
+async function one(e,btn){const file=current;btn.disabled=true;btn.textContent='Preparando…';try{download(new Blob([await extract(file,e)]),cleanPath(e.name).split('/').pop());btn.textContent='Descargado'}catch(err){btn.textContent='Error';status('zipStatus','No se pudo extraer '+e.name+': '+err.message,'bad')}setTimeout(()=>{btn.disabled=false;btn.textContent='Extraer'},1800)}
+function resetZip(){run++;current=null;entries=[];$('fileList').replaceChildren();$('search').value='';for(const id of ['search','zipStats','zipActions'])$(id).classList.add('hidden');meter(0)}
+async function analyze(){
  const f=$('zipInput').files[0];if(!f){status('zipStatus','Primero selecciona un archivo ZIP.','warn');return}
- if(!window.JSZip){status('zipStatus','No se pudo cargar la biblioteca ZIP. Comprueba tu conexión y vuelve a intentarlo.','bad');return}
- $('analyzeBtn').disabled=true;$('zipMeter').style.width='20%';$('fileList').innerHTML='';$('zipStats').classList.add('hidden');$('zipActions').classList.add('hidden');status('zipStatus','Leyendo el ZIP…');
+ resetZip();const my=run;status('zipStatus','Leyendo el ZIP…');
  try{
-  const bytes=await readFileAsArrayBuffer(f);$('zipMeter').style.width='45%';
-  loadedZip=await JSZip.loadAsync(bytes,{checkCRC32:false,createFolders:false});zipName=f.name.replace(/\.zip$/i,'')||'archivo';zipEntries=Object.values(loadedZip.files).filter(x=>!x.dir);
-  const total=zipEntries.reduce((n,x)=>n+(x._data&&x._data.uncompressedSize||0),0);
-  stats('zipStats',[['Tamaño ZIP',fmt(f.size)],['Archivos',String(zipEntries.length)],['Tamaño declarado',fmt(total)],['Carpetas',String(Object.values(loadedZip.files).filter(x=>x.dir).length)]]);
-  $('zipMeter').style.width='100%';status('zipStatus',zipEntries.length?'ZIP leído. Revisa la lista y extrae solo si los archivos que necesitas aparecen.':'El ZIP se pudo abrir, pero no contiene archivos visibles.','good');
-  zipEntries.sort((a,b)=>a.name.localeCompare(b.name)).forEach(entry=>{
-   const row=document.createElement('div');row.className='file';const info=document.createElement('div');info.className='fileinfo';const name=document.createElement('div');name.className='filename';name.textContent=entry.name;const size=document.createElement('div');size.className='filesize';size.textContent='Archivo dentro del ZIP';info.append(name,size);const dl=document.createElement('button');dl.className='secondary';dl.textContent='Extraer';dl.addEventListener('click',()=>downloadEntry(entry,dl));row.append(info,dl);$('fileList').append(row);
-  });
-  if(zipEntries.length)$('zipActions').classList.remove('hidden');
- }catch(e){loadedZip=null;zipEntries=[];$('zipMeter').style.width='0';let msg='No se pudo leer este ZIP.';const detail=String(e.message||e);if(/password|encrypted/i.test(String(e)))msg='Parece que el ZIP está protegido con contraseña o cifrado.';else if(/central directory|end of data|corrupt|invalid|unexpected end/i.test(String(e)))msg='El ZIP podría estar incompleto o dañado, o no ser un ZIP estándar.';else if(/permission|could not be read|notreadable|access|denied|fileerror/i.test(detail.toLowerCase()))msg='Android o el navegador perdió acceso al archivo. Vuelve a seleccionarlo desde Descargas/Archivos; si está en WhatsApp o en la nube, primero guárdalo en el teléfono.';status('zipStatus',msg+' Detalle técnico: '+detail.slice(0,220),'bad')}
- finally{$('analyzeBtn').disabled=false}
+  let list=await readDirectory(f),rescued=false;
+  if(!list){status('zipStatus','El índice está dañado. Intentando rescatar archivos…','warn');list=await salvage(f,r=>{if(my===run)meter(r)});rescued=true}
+  if(my!==run)return;
+  if(rescued&&!list.length)throw new Error('No se encontró ningún archivo ZIP recuperable.');
+  current=f;zipName=f.name.replace(/\.zip$/i,'')||'archivo';
+  const dirs=list.filter(e=>/[\/\\]$/.test(e.name)).length;entries=list.filter(e=>!/[\/\\]$/.test(e.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  const locked=entries.filter(e=>e.flags&1).length,cut=entries.filter(e=>e.truncated).length;
+  stats('zipStats',[['Tamaño ZIP',fmt(f.size)],['Archivos',String(entries.length)],['Tamaño declarado',fmt(entries.reduce((n,e)=>n+e.size,0))],['Carpetas',String(dirs)]]);
+  render();if(entries.length){$('search').classList.remove('hidden');$('zipActions').classList.remove('hidden')}
+  meter(1);
+  let msg=!entries.length?'El ZIP se pudo abrir, pero no contiene archivos.':rescued?'ZIP dañado o incompleto: se rescataron las entradas que aparecen abajo. Puede que falten archivos.':'ZIP leído. Cada archivo se verifica al extraerlo.';
+  if(locked)msg+=' Con contraseña: '+locked+'.';if(cut)msg+=' Cortados: '+cut+'.';
+  status('zipStatus',msg,rescued||locked||cut?'warn':'good');
+ }catch(e){if(my!==run)return;meter(0);status('zipStatus','No se pudo leer este archivo. Si está en WhatsApp o en la nube, guárdalo primero en el teléfono y vuelve a seleccionarlo. Detalle: '+String(e.message||e).slice(0,220),'bad')}
+}
+$('analyzeBtn').addEventListener('click',analyze);
+$('zipInput').addEventListener('change',()=>{if($('zipInput').files[0])analyze()});
+$('search').addEventListener('input',()=>render());
+$('extractBtn').addEventListener('click',async()=>{
+ if(!current||busy)return;busy=true;const b=$('extractBtn'),file=current,my=run;b.disabled=true;status('zipStatus','Verificando y empaquetando…');
+ try{const r=await makeZip(entries.map(e=>({name:e.name,time:e.time,get:()=>extract(file,e)})),x=>{if(my===run)meter(x)});
+  if(my!==run)return;meter(1);
+  if(!r.ok){status('zipStatus','Ningún archivo se pudo extraer.','bad');return}
+  download(r.blob,zipName+'-recuperado.zip');
+  status('zipStatus','Descargado con '+r.ok+' de '+entries.length+' archivos.'+(r.failed.length?' Omitidos: '+r.failed.slice(0,5).join(', ')+(r.failed.length>5?'…':''):' Todos pasaron la verificación.'),r.failed.length?'warn':'good')}
+ catch(e){if(my===run)status('zipStatus','No se pudo crear el ZIP: '+e.message,'bad')}finally{busy=false;b.disabled=false}
 });
-async function downloadEntry(entry,btn){try{btn.disabled=true;btn.textContent='Preparando…';const blob=await entry.async('blob');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=safeName(entry.name);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);btn.textContent='Descargado'}catch(e){btn.textContent='Error';status('zipStatus','No se pudo extraer '+entry.name+': '+String(e.message||e),'bad')}finally{setTimeout(()=>{btn.disabled=false;btn.textContent='Extraer'},1800)}}
-$('extractBtn').addEventListener('click',async()=>{if(!loadedZip)return;const b=$('extractBtn');b.disabled=true;status('zipStatus','Creando un ZIP nuevo con los archivos legibles…');try{const out=new JSZip();for(const e of zipEntries){const blob=await e.async('uint8array');out.file(e.name,blob)}const blob=await out.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}});downloadBlob(blob,zipName+'-extraido.zip');status('zipStatus','Listo: se descargó una copia nueva con los archivos legibles. El ZIP original sigue intacto.','good')}catch(e){status('zipStatus','La extracción completa falló: '+String(e.message||e),'bad')}finally{b.disabled=false}});
-$('repackBtn').addEventListener('click',async()=>{if(!loadedZip)return;const b=$('repackBtn');b.disabled=true;try{const out=new JSZip();for(const e of zipEntries){try{out.file(e.name,await e.async('uint8array'))}catch(err){}}const blob=await out.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}});downloadBlob(blob,zipName+'-archivos-legibles.zip');status('zipStatus','Se creó un ZIP nuevo con los archivos que se pudieron leer.','good')}catch(e){status('zipStatus','No se pudo crear el ZIP: '+String(e.message||e),'bad')}finally{b.disabled=false}});
-function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-$('clearZip').addEventListener('click',()=>{$('zipInput').value='';loadedZip=null;zipEntries=[];$('fileList').innerHTML='';$('zipStats').classList.add('hidden');$('zipActions').classList.add('hidden');$('zipMeter').style.width='0';status('zipStatus','Esperando un archivo ZIP.')});
-let currentVideoUrl=null;
-$('checkVideo').addEventListener('click',()=>{
+$('clearZip').addEventListener('click',()=>{$('zipInput').value='';resetZip();status('zipStatus','Esperando un archivo ZIP.')});
+
+let videoUrl=null,videoTimer=0;
+function resetVideo(){const v=$('preview');clearTimeout(videoTimer);v.onloadeddata=v.onerror=null;v.removeAttribute('src');v.load();v.classList.add('hidden');if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=null;$('videoStats').classList.add('hidden')}
+function checkVideo(){
  const f=$('videoInput').files[0];if(!f){status('videoStatus','Primero selecciona un video.','warn');return}
- if(currentVideoUrl)URL.revokeObjectURL(currentVideoUrl);currentVideoUrl=URL.createObjectURL(f);const v=$('preview');v.src=currentVideoUrl;v.classList.remove('hidden');$('videoStats').classList.add('hidden');status('videoStatus','Analizando metadatos…');
- let settled=false;const done=(ok)=>{if(settled)return;settled=true;const dur=Number.isFinite(v.duration)?Math.floor(v.duration)+' s':'No disponible';stats('videoStats',[['Nombre',f.name],['Tamaño',fmt(f.size)],['Tipo informado',f.type||'Desconocido'],['Duración',dur],['Resolución',v.videoWidth&&v.videoHeight?v.videoWidth+' × '+v.videoHeight:'No disponible']]);if(ok){status('videoStatus','El navegador pudo leer los metadatos. Intenta reproducirlo en la vista previa. Esto no garantiza que todo el video esté intacto.','good')}else{status('videoStatus','El navegador no pudo leer los metadatos. Puede ser un códec no compatible, un formato no admitido o un archivo incompleto/dañado; esta prueba no distingue con certeza entre ellos.','warn')}};
- v.onloadedmetadata=()=>done(true);v.onerror=()=>done(false);setTimeout(()=>done(false),9000);v.load();
-});
-$('clearVideo').addEventListener('click',()=>{if(currentVideoUrl)URL.revokeObjectURL(currentVideoUrl);currentVideoUrl=null;$('videoInput').value='';$('preview').removeAttribute('src');$('preview').load();$('preview').classList.add('hidden');$('videoStats').classList.add('hidden');status('videoStatus','Esperando un video.')});
+ resetVideo();const v=$('preview');videoUrl=URL.createObjectURL(f);status('videoStatus','Analizando el video…');
+ const done=()=>{clearTimeout(videoTimer);v.onloadeddata=v.onerror=null;
+  const meta=v.readyState>=1,size=v.videoWidth&&v.videoHeight;
+  stats('videoStats',[['Nombre',f.name],['Tamaño',fmt(f.size)],['Tipo informado',f.type||'Desconocido'],['Duración',Number.isFinite(v.duration)?new Date(v.duration*1000).toISOString().slice(11,19):'No disponible'],['Resolución',size?v.videoWidth+' × '+v.videoHeight:'No disponible']]);
+  if(v.readyState>=2&&size&&!v.error)status('videoStatus','El navegador pudo decodificar el inicio del video. Reprodúcelo abajo; esto no garantiza que esté intacto hasta el final.','good');
+  else if(meta&&!size)status('videoStatus','Se leyó el archivo, pero no hay imagen: el códec de video no es compatible o solo contiene audio.','warn');
+  else status('videoStatus','El navegador no pudo reproducirlo. Puede ser un códec o formato no admitido, o un archivo incompleto o dañado.','warn')};
+ v.onloadeddata=done;v.onerror=done;videoTimer=setTimeout(done,9000);v.preload='auto';v.classList.remove('hidden');v.src=videoUrl;v.load();
+}
+$('checkVideo').addEventListener('click',checkVideo);
+$('videoInput').addEventListener('change',()=>{resetVideo();status('videoStatus','Video seleccionado. Pulsa «Comprobar video».')});
+$('clearVideo').addEventListener('click',()=>{$('videoInput').value='';resetVideo();status('videoStatus','Esperando un video.')});
+
+// Arrastrar y soltar
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+document.querySelectorAll('.drop').forEach(zone=>{const input=zone.querySelector('input');
+ zone.addEventListener('dragover',()=>zone.classList.add('over'));zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
+ zone.addEventListener('drop',e=>{zone.classList.remove('over');if(e.dataTransfer.files.length){input.files=e.dataTransfer.files;input.dispatchEvent(new Event('change'))}})});
 })();
 </script>
 </body>
